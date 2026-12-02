@@ -12,6 +12,8 @@ namespace Flowmodoro;
 
 public partial class App : Application
 {
+    internal static bool SuppressStartupForTests { get; set; }
+
     private static Mutex? _singleInstanceMutex;
     private static EventWaitHandle? _wakeEvent;
     private static EventWaitHandle? _closeEvent;
@@ -51,6 +53,12 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (SuppressStartupForTests)
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            return;
+        }
+
         // Initialize Profile / Environment (live vs. custom)
         AppEnvironment.Initialize(e.Args);
 

@@ -11,7 +11,7 @@
 #endif
 
 [Setup]
-AppId={{8F4C2E1B-3A7D-4C9E-B2A1-34EE8457F010}}
+AppId={{8F4C2E1B-3A7D-4C9E-B2A1-34EE8457F010}
 AppName=Flowmodoro
 AppVersion={#MyAppVersion}
 AppPublisher=Vihaan

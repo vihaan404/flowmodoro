@@ -36,9 +36,10 @@ internal static class WpfTestHost
                     createdDispatcher = Dispatcher.CurrentDispatcher;
                     if (System.Windows.Application.Current == null)
                     {
+                        Flowmodoro.App.SuppressStartupForTests = true;
                         var app = new Flowmodoro.App();
-                        app.ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
                         app.InitializeComponent();
+                        app.ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
                     }
                 }
                 catch (Exception ex)
