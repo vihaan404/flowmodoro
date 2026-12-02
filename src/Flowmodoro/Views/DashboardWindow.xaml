@@ -19,7 +19,7 @@
         TextOptions.TextRenderingMode="ClearType">
 
     <shell:WindowChrome.WindowChrome>
-        <shell:WindowChrome CaptionHeight="36"
+        <shell:WindowChrome CaptionHeight="62"
                             CornerRadius="18"
                             ResizeBorderThickness="6"
                             GlassFrameThickness="0"
@@ -46,25 +46,71 @@
 
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="36"/>
-                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="62"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- ROW 0: Custom Window Chrome Titlebar -->
+            <!-- ROW 0: Unified Titlebar & Editorial Header (BrandMark + Recessed Pill Tabs + Window Controls) -->
             <Border Grid.Row="0"
-                    Background="#66EBE3D4"
-                    BorderBrush="#B3D6CBB6"
-                    BorderThickness="0,0,0,1">
+                    Background="#38EBE3D4"
+                    BorderBrush="#99D6CBB6"
+                    BorderThickness="0,0,0,1"
+                    Padding="28,0,14,0">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0"/>
+                    <!-- Left: Ensō + Hanko Seal BrandMark & Title (Draggable Window Chrome) -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Viewbox Width="30" Height="30" Margin="0,0,11,0" VerticalAlignment="Center">
+                            <Canvas Width="40" Height="40">
+                                <Path Data="{StaticResource GeomEnso}"
+                                      Stroke="{StaticResource InkBrush}"
+                                      StrokeThickness="3.4"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"/>
+                                <Rectangle Canvas.Left="14" Canvas.Top="14" Width="12" Height="12" RadiusX="3" RadiusY="3" Fill="{StaticResource SealBrush}">
+                                    <Rectangle.RenderTransform>
+                                        <RotateTransform Angle="-8" CenterX="6" CenterY="6"/>
+                                    </Rectangle.RenderTransform>
+                                </Rectangle>
+                            </Canvas>
+                        </Viewbox>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock FontFamily="{StaticResource FontDisplay}" FontSize="21" Foreground="{StaticResource InkBrush}" Margin="0,-2,0,0">
+                                <Run Text="Flow"/><Run Text="modoro" FontStyle="Italic" FontWeight="Light" Foreground="{StaticResource Ink2Brush}"/>
+                            </TextBlock>
+                            <TextBlock x:Name="TxtHeaderGreeting"
+                                       Text="good afternoon · keep the ink wet"
+                                       FontFamily="{StaticResource FontMono}"
+                                       FontSize="9.5"
+                                       Foreground="{StaticResource Ink3Brush}"
+                                       Margin="0,0,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <!-- Center: Recessed Pill Navigation Switcher -->
+                    <Border Grid.Column="1"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Background="#B3EBE3D4"
+                            BorderBrush="{StaticResource RuleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="20"
+                            Padding="3"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="TabHistory" Content="Stats &amp; History" Style="{StaticResource TabButtonStyle}" IsChecked="True" Checked="Tab_Checked"/>
+                            <RadioButton x:Name="TabTestArena" Content="Test Arena" Style="{StaticResource TabButtonStyle}" Margin="2,0,0,0" Checked="Tab_Checked"/>
+                            <RadioButton x:Name="TabSettings" Content="Settings" Style="{StaticResource TabButtonStyle}" Margin="2,0,0,0" Checked="Tab_Checked"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Right: Native-Style Window Caption Controls -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <Button Style="{StaticResource ChromeButtonStyle}" ToolTip="Minimize" Click="BtnMinimize_Click">
                             <Viewbox Width="12" Height="12">
                                 <Path Data="{StaticResource GeomMin}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.25" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -84,105 +130,8 @@
                 </Grid>
             </Border>
 
-            <!-- ROW 1: Editorial Header (BrandMark + Recessed Pill Tabs + Pin HUD) -->
-            <Grid Grid.Row="1" Margin="32,16,32,12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <!-- Left: Ensō + Hanko Seal BrandMark & Title -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Viewbox Width="34" Height="34" Margin="0,0,12,0" VerticalAlignment="Center">
-                        <Canvas Width="40" Height="40">
-                            <Path Data="{StaticResource GeomEnso}"
-                                  Stroke="{StaticResource InkBrush}"
-                                  StrokeThickness="3.4"
-                                  StrokeStartLineCap="Round"
-                                  StrokeEndLineCap="Round"/>
-                            <Rectangle Canvas.Left="14" Canvas.Top="14" Width="12" Height="12" RadiusX="3" RadiusY="3" Fill="{StaticResource SealBrush}">
-                                <Rectangle.RenderTransform>
-                                    <RotateTransform Angle="-8" CenterX="6" CenterY="6"/>
-                                </Rectangle.RenderTransform>
-                            </Rectangle>
-                        </Canvas>
-                    </Viewbox>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock FontFamily="{StaticResource FontDisplay}" FontSize="24" Foreground="{StaticResource InkBrush}" Margin="0,-2,0,0">
-                            <Run Text="Flow"/><Run Text="modoro" FontStyle="Italic" FontWeight="Light" Foreground="{StaticResource Ink2Brush}"/>
-                        </TextBlock>
-                        <TextBlock x:Name="TxtHeaderGreeting"
-                                   Text="good afternoon · keep the ink wet"
-                                   FontFamily="{StaticResource FontMono}"
-                                   FontSize="10"
-                                   Foreground="{StaticResource Ink3Brush}"
-                                   Margin="0,1,0,0"/>
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- Center: Recessed Pill Navigation Switcher -->
-                <Border Grid.Column="1"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Background="#B3EBE3D4"
-                        BorderBrush="{StaticResource RuleBrush}"
-                        BorderThickness="1"
-                        CornerRadius="22"
-                        Padding="4">
-                    <StackPanel Orientation="Horizontal">
-                        <RadioButton x:Name="TabHistory" Content="Stats &amp; History" Style="{StaticResource TabButtonStyle}" IsChecked="True" Checked="Tab_Checked"/>
-                        <RadioButton x:Name="TabTestArena" Content="Test Arena" Style="{StaticResource TabButtonStyle}" Margin="2,0,0,0" Checked="Tab_Checked"/>
-                        <RadioButton x:Name="TabSettings" Content="Settings" Style="{StaticResource TabButtonStyle}" Margin="2,0,0,0" Checked="Tab_Checked"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- Right: Pin HUD Pill Button -->
-                <Button x:Name="BtnPinHud"
-                        Grid.Column="2"
-                        Cursor="Hand"
-                        VerticalAlignment="Center"
-                        Click="BtnShowHud_Click">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border x:Name="pinBdr"
-                                    Background="Transparent"
-                                    BorderBrush="{StaticResource InkBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="18"
-                                    Padding="14,7">
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Viewbox Width="13" Height="13" Margin="0,0,7,0" VerticalAlignment="Center">
-                                        <Path x:Name="pinIcon"
-                                              Data="{StaticResource GeomPin}"
-                                              Stroke="{StaticResource InkBrush}"
-                                              StrokeThickness="1.25"
-                                              StrokeStartLineCap="Round"
-                                              StrokeEndLineCap="Round"
-                                              StrokeLineJoin="Round"/>
-                                    </Viewbox>
-                                    <TextBlock x:Name="pinTxt"
-                                               Text="Pin HUD"
-                                               FontSize="13"
-                                               FontWeight="Medium"
-                                               Foreground="{StaticResource InkBrush}"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="pinBdr" Property="Background" Value="{StaticResource InkBrush}"/>
-                                    <Setter TargetName="pinIcon" Property="Stroke" Value="{StaticResource PaperBrush}"/>
-                                    <Setter TargetName="pinTxt" Property="Foreground" Value="{StaticResource PaperBrush}"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Button.Template>
-                </Button>
-            </Grid>
-
-            <!-- ROW 2: Main Componentized Content Area -->
-            <Grid Grid.Row="2">
+            <!-- ROW 1: Main Componentized Content Area -->
+            <Grid Grid.Row="1" Margin="0,12,0,0">
                 <tabs:StatsHistoryTabView x:Name="HistoryViewControl" Visibility="Visible"/>
                 <tabs:TestArenaTabView x:Name="TestArenaViewControl" Visibility="Collapsed"/>
                 <tabs:SettingsTabView x:Name="SettingsViewControl" Visibility="Collapsed"/>

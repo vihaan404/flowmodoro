@@ -126,12 +126,6 @@ public partial class DashboardWindow : Window
         this.Hide();
     }
 
-    private void BtnShowHud_Click(object sender, RoutedEventArgs e)
-    {
-        _hudWindow.Show();
-        _hudWindow.Activate();
-    }
-
     private void UpdateHeaderGreeting()
     {
         int hour = DateTime.Now.Hour;

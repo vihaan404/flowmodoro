@@ -1481,7 +1481,7 @@ public partial class HudWindow : Window
 
                     ? "CENTER LOCKED · IGNITE FLOW TO RELEASE"
 
-                    : $"READY · ALT+X TO FLOW · {ratio:0.#}:1";
+                    : $"READY · {ratio:0.#}:1 FLOW RATIO";
 
                 break;
 

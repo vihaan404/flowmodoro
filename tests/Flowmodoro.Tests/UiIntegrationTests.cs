@@ -328,13 +328,13 @@ public class UiIntegrationTests
                 var dashboard = new DashboardWindow(storage, engine, hud);
                 dashboard.RefreshData();
 
-                // Optional modules hidden by default on fresh install
+                // Optional modules hidden by default on fresh install; Alt+X cue hidden until button hover
                 Assert.Equal(Visibility.Collapsed, dashboard.TabTestArena.Visibility);
                 Assert.Equal(Visibility.Collapsed, hud.VaultBadge.Visibility);
                 Assert.Equal(Visibility.Collapsed, hud.DriftBadge.Visibility);
                 Assert.Equal(Visibility.Collapsed, hud.BtnAmbientSound.Visibility);
-                Assert.Equal(Visibility.Visible, hud.BtnMainHotkeyHint.Visibility);
-                Assert.Contains("ALT+X", hud.TxtTimerSubtitle.Text);
+                Assert.Equal(0.0, hud.BtnMainHotkeyHint.Opacity);
+                Assert.Contains("Alt+X", hud.BtnMain.ToolTip?.ToString() ?? string.Empty);
 
                 // Toggling modules on immediately updates Dashboard & HUD
                 storage.Settings.TestArenaEnabled = true;

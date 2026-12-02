@@ -81,7 +81,7 @@
 
                                 Padding="{TemplateBinding Padding}">
 
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
 
                         </Border>
 
@@ -155,7 +155,7 @@
 
                                 Padding="{TemplateBinding Padding}">
 
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
 
                         </Border>
 
@@ -746,42 +746,73 @@
 
                                 Grid.Column="0"
 
-                                ToolTip="Start / Resume / Break / Bank (Alt+X)"
+                                HorizontalContentAlignment="Stretch"
+
+                                ToolTip="Start / Resume / Break (Alt+X)"
 
                                 Style="{StaticResource PrimaryPaperButtonStyle}"
 
                                 Click="BtnMain_Click">
 
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Grid>
 
-                                <Viewbox Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
 
-                                    <Path x:Name="PathBtnMainIcon"
+                                    <Viewbox Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center">
 
-                                          Data="{StaticResource GeomPlay}"
+                                        <Path x:Name="PathBtnMainIcon"
 
-                                          Stroke="{StaticResource InkBrush}"
+                                              Data="{StaticResource GeomPlay}"
 
-                                          StrokeThickness="1.8"
+                                              Stroke="{StaticResource InkBrush}"
 
-                                          StrokeStartLineCap="Round"
+                                              StrokeThickness="1.8"
 
-                                          StrokeEndLineCap="Round"
+                                              StrokeStartLineCap="Round"
 
-                                          StrokeLineJoin="Round"/>
+                                              StrokeEndLineCap="Round"
 
-                                </Viewbox>
+                                              StrokeLineJoin="Round"/>
 
-                                <TextBlock x:Name="TxtBtnMainLabel" Text="Flow" VerticalAlignment="Center"/>
+                                    </Viewbox>
 
+                                    <TextBlock x:Name="TxtBtnMainLabel" Text="Flow" VerticalAlignment="Center"/>
+
+                                </StackPanel>
+
+                                <!-- Hover-only global shortcut cue (invisible at rest, fades in on button hover) -->
                                 <Border x:Name="BtnMainHotkeyHint"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        IsHitTestVisible="False"
                                         Background="#1A1D1A16"
                                         BorderBrush="#331D1A16"
                                         BorderThickness="1"
                                         CornerRadius="5"
-                                        Padding="5,1"
-                                        Margin="7,0,0,0"
-                                        VerticalAlignment="Center">
+                                        Padding="5,1">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Opacity" Value="0"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsMouseOver, ElementName=BtnMain}" Value="True">
+                                                    <DataTrigger.EnterActions>
+                                                        <BeginStoryboard>
+                                                            <Storyboard>
+                                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </DataTrigger.EnterActions>
+                                                    <DataTrigger.ExitActions>
+                                                        <BeginStoryboard>
+                                                            <Storyboard>
+                                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </DataTrigger.ExitActions>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
                                     <TextBlock Text="Alt+X"
                                                FontFamily="{StaticResource FontMono}"
                                                FontSize="9"
@@ -789,7 +820,7 @@
                                                Foreground="#B81D1A16"/>
                                 </Border>
 
-                            </StackPanel>
+                            </Grid>
 
                         </Button>
 

@@ -86,7 +86,7 @@ Designed to sit quietly on top of your editor, browser, or PDFs without ever com
     <td width="54%" align="center" valign="middle">
       <img src="docs/assets/hud-flow.png" alt="Expanded Flow HUD with Alt+X shortcut" width="420" /><br />
       <strong>Hover to Control</strong><br />
-      <sub>Hover reveals your pinned #1 task, earned break readout, and one-tap controls—with the <code>Alt+X</code> global shortcut right on the button.</sub>
+      <sub>Hover reveals your pinned #1 task, earned break readout, and one-tap controls—hovering the action button reveals the <code>Alt+X</code> global shortcut.</sub>
     </td>
   </tr>
 </table>
