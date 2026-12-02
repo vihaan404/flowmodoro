@@ -74,7 +74,11 @@ public static class SoundHelper
 
     public static void Play(string soundName, string? customFilePath, double volume = 0.8)
     {
-        Application.Current?.Dispatcher.Invoke(() =>
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher == null || dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished || !dispatcher.Thread.IsAlive)
+            return;
+
+        dispatcher.Invoke(() =>
         {
             try
             {

@@ -248,6 +248,8 @@ public static class VisualSnapshotService
         string todayKey = StorageService.GetStudyDateKey(nowLocal);
 
         storage.Settings.GhostModeEnabled = false;
+        storage.Settings.PlaySound = false;
+        storage.Settings.ShowToast = false;
         storage.Settings.VaultEnabled = false;
         storage.Settings.DriftTrackingEnabled = false;
         storage.Settings.AggressiveDriftAlertEnabled = false;
@@ -544,6 +546,8 @@ public static class VisualSnapshotService
         // 1. Today's focus session (enable full modules for visual showcase suite)
         DateTime today = DateTime.Today;
         storage.Settings.GhostModeEnabled = false;
+        storage.Settings.PlaySound = false;
+        storage.Settings.ShowToast = false;
         storage.Settings.VaultEnabled = true;
         storage.Settings.DriftTrackingEnabled = true;
         storage.Settings.AggressiveDriftAlertEnabled = true;

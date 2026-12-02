@@ -6,6 +6,7 @@ using Xunit;
 
 namespace Flowmodoro.Tests;
 
+[Collection("WpfUi")]
 public class VisualSnapshotTests : IDisposable
 {
     private readonly string _testDir;

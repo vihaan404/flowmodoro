@@ -10,6 +10,7 @@ using Xunit;
 
 namespace Flowmodoro.Tests;
 
+[Collection("WpfUi")]
 public class UiIntegrationTests
 {
     private static void RunOnStaThread(Action action)
