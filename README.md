@@ -9,13 +9,13 @@
 
 <p>
   <a href="https://github.com/vihaan404/flowmodoro/releases/latest">
-    <img src="https://img.shields.io/badge/Download_for_Windows-Flowmodoro.exe-1D1A16?style=for-the-badge&logo=windows&logoColor=F4EEE3" alt="Download Flowmodoro for Windows" />
+    <img src="https://img.shields.io/badge/Download_for_Windows-Flowmodoro--Setup.exe-1D1A16?style=for-the-badge&logo=windows&logoColor=F4EEE3" alt="Download Flowmodoro Setup for Windows" />
   </a>
 </p>
 
 <p>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011_(64--bit)-2F6B5A?style=flat-square" alt="Windows 10 / 11 (64-bit)" />
-  <img src="https://img.shields.io/badge/Runtime-Standalone_.exe_(No_.NET_Needed)-5F7348?style=flat-square" alt="Standalone exe" />
+  <img src="https://img.shields.io/badge/Install-No_.NET_or_Admin_Needed-5F7348?style=flat-square" alt="No .NET or Admin Needed" />
   <img src="https://img.shields.io/badge/Privacy-100%25_Offline-C08A26?style=flat-square" alt="100% Offline" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-8A8173?style=flat-square" alt="MIT License" /></a>
 </p>
@@ -61,14 +61,14 @@ Traditional 25-minute timers interrupt you right when you finally hit deep focus
 
 ## Get Started in 15 Seconds
 
-Built for **64-bit Windows 10 & Windows 11** (`x64`) — no installer wizard and no `.NET` download required:
+Built for **64-bit Windows 10 & Windows 11** (`x64`) — no `.NET` install and no Admin password required:
 
-1. Open the [**Latest Release**](https://github.com/vihaan404/flowmodoro/releases/latest) page and download **`Flowmodoro.exe`** (or extract **`Flowmodoro-win-x64.zip`**).
-2. Move **`Flowmodoro.exe`** to a permanent folder where you want to keep it (like `Desktop` or `Documents\Flowmodoro`) and double-click it.
+1. Open the [**Latest Release**](https://github.com/vihaan404/flowmodoro/releases/latest) page and download **`Flowmodoro-Setup.exe`**.
+2. Run **`Flowmodoro-Setup.exe`** and click **Install** (adds Start Menu search, an optional Desktop shortcut, and launches Flowmodoro when finished).
 3. Hover over the floating timer—or press **`Alt + X`** from any app—to start your first Flow session. Right-click the timer anytime to open the Dashboard & Settings.
 
 > [!NOTE]
-> **First-launch Windows SmartScreen prompt:** Because Flowmodoro is an independent open-source app without a paid Windows code-signing certificate, Windows may show *"Windows protected your PC"* the first time you open it. Click **More info** → **Run anyway**.
+> **Upgrades & Windows SmartScreen:** Upgrading is just running the new `Flowmodoro-Setup.exe`—it cleanly overwrites the old version and keeps all your history and settings intact. Because Flowmodoro is an independent open-source app without a paid Windows code-signing certificate, Windows may show *"Windows protected your PC"* once on the installer—click **More info** → **Run anyway**.
 
 ---
 
