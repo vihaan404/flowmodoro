@@ -1,0 +1,195 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
+using Flowmodoro.Models;
+using Flowmodoro.Services;
+using Flowmodoro.Views.Tabs;
+using TextBox = System.Windows.Controls.TextBox;
+
+namespace Flowmodoro.Views;
+
+public partial class DashboardWindow : Window
+{
+    private readonly StorageService _storage;
+    private readonly TimerEngine _engine;
+    private readonly HudWindow _hudWindow;
+    private readonly AmbientAudioService? _ambientAudio;
+    private bool _isInitializing = true;
+
+    // Direct forwarding properties for VisualSnapshotService & external callers
+    public ScrollViewer HistoryView => HistoryViewControl.ScrollViewer;
+    public ScrollViewer TestArenaView => TestArenaViewControl.ScrollViewer;
+    public TestArenaTabView TestArenaControl => TestArenaViewControl;
+    public ScrollViewer SettingsView => SettingsViewControl.ScrollViewer;
+    public Border PanelTrimFocus => HistoryViewControl.PanelTrimFocus;
+    public TextBox TxtTrimMinutes => HistoryViewControl.TxtTrimMinutes;
+    public TextBlock TxtTrimPreview => HistoryViewControl.TxtTrimPreview;
+
+    public static string GetScoutPortalUrl(ScheduledTestItem test) => TestArenaCoordinator.GetScoutPortalUrl(test);
+
+    public DashboardWindow(StorageService storage, TimerEngine engine, HudWindow hudWindow,
+        AmbientAudioService? ambientAudio = null, Action? requestSettingsSave = null)
+    {
+        InitializeComponent();
+        this.Icon = IconHelper.GetWindowIconSource();
+
+        _storage = storage;
+        _engine = engine;
+        _hudWindow = hudWindow;
+        _ambientAudio = ambientAudio;
+
+        // Initialize componentized tab views
+        HistoryViewControl.Initialize(_storage, _engine, _hudWindow);
+        TestArenaViewControl.Initialize(_storage, _engine);
+        StateChanged += (_, _) => TestArenaViewControl.RefreshIfVisible();
+        SettingsViewControl.Initialize(_storage, _hudWindow, _engine, _ambientAudio,
+            onDataChanged: () => RefreshData(),
+            onModulesChanged: SyncModuleVisibility,
+            requestSettingsSave: requestSettingsSave);
+
+        SyncModuleVisibility();
+
+        this.Closing += (s, e) =>
+        {
+            e.Cancel = true;
+            this.Hide();
+        };
+
+        this.Loaded += (s, e) =>
+        {
+            RefreshData();
+            _isInitializing = false;
+        };
+
+        this.IsVisibleChanged += (s, e) =>
+        {
+            if (this.IsVisible)
+            {
+                UpdateHeaderGreeting();
+                RefreshData();
+            }
+        };
+
+        _engine.Tick += () =>
+        {
+            if (this.IsVisible && HistoryViewControl.Visibility == Visibility.Visible)
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    UpdateHeaderGreeting();
+                    HistoryViewControl.UpdateLiveMetricCards();
+                });
+            }
+        };
+
+        _engine.StateChanged += () =>
+        {
+            if (HistoryViewControl.IsVisible)
+                Dispatcher.Invoke(RefreshData);
+        };
+
+        _engine.StudyDayChanged += () =>
+        {
+            if (IsVisible && HistoryViewControl.IsVisible)
+                RefreshData();
+        };
+
+        _engine.FirstBloodUnlocked += () =>
+        {
+            if (this.IsVisible && HistoryViewControl.Visibility == Visibility.Visible)
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    UpdateHeaderGreeting();
+                    HistoryViewControl.UpdateLiveMetricCards();
+                });
+            }
+        };
+    }
+
+    // --- WINDOW CHROME CONTROLS ---
+
+    private void BtnMinimize_Click(object sender, RoutedEventArgs e)
+    {
+        this.WindowState = WindowState.Minimized;
+    }
+
+    private void BtnMaximize_Click(object sender, RoutedEventArgs e)
+    {
+        this.WindowState = this.WindowState == WindowState.Maximized
+            ? WindowState.Normal
+            : WindowState.Maximized;
+    }
+
+    private void BtnCloseWindow_Click(object sender, RoutedEventArgs e)
+    {
+        this.Hide();
+    }
+
+    private void BtnShowHud_Click(object sender, RoutedEventArgs e)
+    {
+        _hudWindow.Show();
+        _hudWindow.Activate();
+    }
+
+    private void UpdateHeaderGreeting()
+    {
+        int hour = DateTime.Now.Hour;
+        string greeting = hour < 12
+            ? "good morning · keep the ink wet"
+            : (hour < 18 ? "good afternoon · keep the ink wet" : "good evening · keep the ink wet");
+        TxtHeaderGreeting.Text = greeting;
+    }
+
+    // --- TAB SWITCHING & REFRESH ---
+
+    private void Tab_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing || HistoryViewControl == null || SettingsViewControl == null || TestArenaViewControl == null) return;
+
+        if (TabHistory.IsChecked == true)
+        {
+            HistoryViewControl.Visibility = Visibility.Visible;
+            SettingsViewControl.Visibility = Visibility.Collapsed;
+            TestArenaViewControl.Visibility = Visibility.Collapsed;
+            RefreshData();
+        }
+        else if (TabTestArena.IsChecked == true)
+        {
+            HistoryViewControl.Visibility = Visibility.Collapsed;
+            SettingsViewControl.Visibility = Visibility.Collapsed;
+            TestArenaViewControl.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            SettingsViewControl.LoadSettingsUi();
+            HistoryViewControl.Visibility = Visibility.Collapsed;
+            SettingsViewControl.Visibility = Visibility.Visible;
+            TestArenaViewControl.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    public void SyncModuleVisibility()
+    {
+        if (_storage == null) return;
+
+        bool showTestArena = _storage.Settings.TestArenaEnabled;
+        if (TabTestArena != null)
+        {
+            TabTestArena.Visibility = showTestArena ? Visibility.Visible : Visibility.Collapsed;
+            if (!showTestArena && TabTestArena.IsChecked == true)
+            {
+                TabHistory.IsChecked = true;
+            }
+        }
+
+        HistoryViewControl?.SyncModuleVisibility();
+    }
+
+    public void RefreshData()
+    {
+        UpdateHeaderGreeting();
+        SyncModuleVisibility();
+        HistoryViewControl?.RefreshData();
+    }
+}

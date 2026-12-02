@@ -1,0 +1,257 @@
+<UserControl x:Class="Flowmodoro.Views.HudExamDrawers"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <!-- 5. Scheduled Exam Launch Prompt Modal -->
+        <Border x:Name="ExamPromptDrawer"
+                Visibility="Collapsed"
+                CornerRadius="0,0,25,25"
+                HorizontalAlignment="Stretch"
+                Background="#FA1B1814"
+                BorderBrush="{StaticResource MossBrush}"
+                BorderThickness="0,1.5,0,0"
+                Padding="16,14,16,16">
+            <StackPanel Orientation="Vertical">
+                <Grid Margin="0,0,0,6">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button x:Name="BtnExamQueuePrev"
+                                Content="◀"
+                                Visibility="Collapsed"
+                                Background="Transparent"
+                                Foreground="{StaticResource MossBrush}"
+                                BorderThickness="0"
+                                Padding="6,0"
+                                FontSize="11"
+                                FontWeight="Bold"
+                                Cursor="Hand"
+                                Click="BtnExamQueuePrev_Click"/>
+                        <TextBlock x:Name="TxtExamPromptHeader"
+                                   Text="⚔️ EXAM READY · TIME TO BEGIN"
+                                   FontFamily="{StaticResource FontMono}"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource MossBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="4,0,4,0"/>
+                        <Button x:Name="BtnExamQueueNext"
+                                Content="▶"
+                                Visibility="Collapsed"
+                                Background="Transparent"
+                                Foreground="{StaticResource MossBrush}"
+                                BorderThickness="0"
+                                Padding="6,0"
+                                FontSize="11"
+                                FontWeight="Bold"
+                                Cursor="Hand"
+                                Click="BtnExamQueueNext_Click"/>
+                    </StackPanel>
+                </Grid>
+                <TextBlock x:Name="TxtExamPromptTitle"
+                           Text="GATE Mock Test"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource PaperBrush}"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,12"/>
+                <!-- Primary: I am attempting the exam -->
+                <Button x:Name="BtnHudAttemptExam"
+                        Content="⚔️ I AM ATTEMPTING THE EXAM"
+                        Background="#335F7348"
+                        Foreground="{StaticResource PaperBrush}"
+                        BorderBrush="{StaticResource MossBrush}"
+                        BorderThickness="1.2"
+                        Padding="14,8"
+                        FontWeight="Bold"
+                        FontSize="12.5"
+                        Cursor="Hand"
+                        Margin="0,0,0,0"
+                        Click="BtnHudAttemptExam_Click"/>
+            </StackPanel>
+        </Border>
+        <!-- 6. Post-Exam Scorecard Debrief Modal -->
+        <Border x:Name="ScorecardDebriefDrawer"
+                Visibility="Collapsed"
+                CornerRadius="0,0,25,25"
+                HorizontalAlignment="Stretch"
+                Background="#EA141210"
+                BorderBrush="#FFD2482A"
+                BorderThickness="0,1.5,0,0"
+                Padding="16,14,16,16">
+            <StackPanel Orientation="Vertical">
+                <Grid Margin="0,0,0,10">
+                    <TextBlock x:Name="TxtDebriefHeader"
+                               Text="⚔️ EXAM COMPLETED · DEBRIEF"
+                               FontFamily="{StaticResource FontMono}"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="#FF7A59"/>
+                    <TextBlock x:Name="TxtDebriefDuration"
+                               Text="45m logged"
+                               FontFamily="{StaticResource FontMono}"
+                               FontSize="11"
+                               Foreground="#80F4EEE3"
+                               HorizontalAlignment="Right"/>
+                </Grid>
+                <TextBlock x:Name="TxtDebriefTestTitle"
+                           Text="GateOverflow Algorithms Quiz"
+                           FontFamily="{StaticResource FontSans}"
+                           FontSize="13.5"
+                           FontWeight="SemiBold"
+                           Foreground="#F4EEE3"
+                           Margin="0,0,0,10"
+                           TextTrimming="CharacterEllipsis"/>
+                <!-- Score Input -->
+                <TextBlock Text="SCORE / MARKS" FontFamily="{StaticResource FontMono}" FontSize="9.5" Foreground="#80F4EEE3" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtDebriefScore"
+                         FontSize="13"
+                         Padding="8,5"
+                         Background="#1FFFFFFF"
+                         Foreground="#F4EEE3"
+                         CaretBrush="#F4EEE3"
+                         BorderBrush="#33FFFFFF"
+                         BorderThickness="1"
+                         Margin="0,0,0,8"/>
+                <!-- Notes Input -->
+                <TextBlock Text="ACCURACY / REVIEW NOTES" FontFamily="{StaticResource FontMono}" FontSize="9.5" Foreground="#80F4EEE3" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtDebriefNotes"
+                         FontSize="12"
+                         Padding="8,5"
+                         Background="#1FFFFFFF"
+                         Foreground="#F4EEE3"
+                         CaretBrush="#F4EEE3"
+                         BorderBrush="#33FFFFFF"
+                         BorderThickness="1"
+                         Margin="0,0,0,10"/>
+                <!-- Quiz Result PDF Attachment (Friction & Verification) -->
+                <TextBlock Text="QUIZ RESULT PDF (PROOF OF COMPLETION)" FontFamily="{StaticResource FontMono}" FontSize="9.5" Foreground="#80F4EEE3" Margin="0,0,0,4"/>
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="BtnAttachPdf"
+                            Grid.Column="0"
+                            Content="📎 Attach PDF"
+                            Background="#26FFFFFF"
+                            Foreground="#F4EEE3"
+                            BorderThickness="0"
+                            Padding="8,4"
+                            FontSize="11"
+                            Cursor="Hand"
+                            Click="BtnAttachPdf_Click"/>
+                    <TextBlock x:Name="TxtAttachedPdfName"
+                               Grid.Column="1"
+                               Text="No PDF attached"
+                               FontSize="10.5"
+                               Foreground="#80F4EEE3"
+                               VerticalAlignment="Center"
+                               Margin="8,0,4,0"
+                               TextTrimming="CharacterEllipsis"/>
+                    <Button x:Name="BtnClearPdf"
+                            Grid.Column="2"
+                            Content="✕"
+                            Visibility="Collapsed"
+                            Background="Transparent"
+                            Foreground="#CCFF7A59"
+                            BorderThickness="0"
+                            Padding="4,2"
+                            FontSize="11"
+                            Cursor="Hand"
+                            Click="BtnClearPdf_Click"/>
+                </Grid>
+                <!-- Action Buttons -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="BtnSaveDebrief"
+                            Grid.Column="0"
+                            Content="✓ Save Score &amp; Bank"
+                            Background="#D2482A"
+                            Foreground="#F4EEE3"
+                            BorderThickness="0"
+                            Padding="10,6"
+                            FontWeight="SemiBold"
+                            FontSize="12"
+                            Cursor="Hand"
+                            Click="BtnSaveDebrief_Click"/>
+                    <Button x:Name="BtnSkipDebrief"
+                            Grid.Column="2"
+                            Content="Skip"
+                            Background="#14FFFFFF"
+                            Foreground="#99F4EEE3"
+                            BorderThickness="0"
+                            Padding="12,6"
+                            FontSize="12"
+                            Cursor="Hand"
+                            Click="BtnSkipDebrief_Click"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+        <!-- 6. Reactor Meltdown Hazard Alert Drawer -->
+        <Border x:Name="MeltdownAlertDrawer"
+                Visibility="Collapsed"
+                CornerRadius="0,0,25,25"
+                HorizontalAlignment="Stretch"
+                Background="#EA1A0808"
+                BorderBrush="#FFFF2A2A"
+                BorderThickness="0,1.5,0,0"
+                Padding="16,12,16,14">
+            <StackPanel Orientation="Vertical">
+                <TextBlock Text="⚠ PROTOCOL BREACH: TEST INTERRUPTED"
+                           FontFamily="{StaticResource FontMono}"
+                           FontSize="11"
+                           FontWeight="Bold"
+                           Foreground="#FFFF2A2A"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,4"/>
+                <TextBlock x:Name="TxtMeltdownNotice"
+                           Text="Overload penalty active. Re-ignite test or confirm completion."
+                           FontSize="11.5"
+                           Foreground="#CCF4EEE3"
+                           TextAlignment="Center"
+                           Margin="0,0,0,10"/>
+                <!-- Primary: Done the test -->
+                <Button x:Name="BtnHudDoneTest"
+                        Content="✓ I HAVE DONE THE TEST"
+                        Background="#2A4BB368"
+                        Foreground="#85E89D"
+                        BorderBrush="#85E89D"
+                        BorderThickness="1"
+                        Padding="12,6"
+                        FontWeight="Bold"
+                        FontSize="12"
+                        Cursor="Hand"
+                        Margin="0,0,0,6"
+                        Click="BtnHudDoneTest_Click"/>
+                <!-- Secondary: Re-ignite Now -->
+                <Button x:Name="BtnHudReignite"
+                        Content="⚡ RE-IGNITE NOW"
+                        Background="#D2482A"
+                        Foreground="#F4EEE3"
+                        BorderThickness="0"
+                        Padding="10,6"
+                        FontWeight="SemiBold"
+                        FontSize="11.5"
+                        Cursor="Hand"
+                        Margin="0,0,0,6"
+                        Click="BtnHudReignite_Click"/>
+                <!-- Dismiss / Testing mode reset -->
+                <Button x:Name="BtnHudResetHazard"
+                        Content="🛠 Clear Hazard (Testing Mode)"
+                        Background="Transparent"
+                        Foreground="#80F4EEE3"
+                        BorderThickness="0"
+                        Padding="6,3"
+                        FontSize="10"
+                        Cursor="Hand"
+                        HorizontalAlignment="Center"
+                        Click="BtnHudResetHazard_Click"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

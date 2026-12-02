@@ -1,0 +1,67 @@
+name: Build & Release Windows App
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore Flowmodoro.sln
+
+      - name: Run unit test suite
+        run: dotnet test tests/Flowmodoro.Tests/Flowmodoro.Tests.csproj -c Release --no-restore --verbosity minimal
+
+      - name: Publish standalone Flowmodoro.exe (win-x64, self-contained)
+        run: |
+          dotnet publish src/Flowmodoro/Flowmodoro.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
+            -o release-out
+
+      - name: Create portable ZIP archive
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "release-out/Flowmodoro.exe" -DestinationPath "release-out/Flowmodoro-win-x64.zip" -Force
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: Flowmodoro ${{ inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          body: |
+            ## How to Run (Windows 10 / 11)
+
+            1. Download **`Flowmodoro.exe`** below (no .NET installation or setup wizard required).
+            2. Move it to a folder you want to keep it in (e.g. Desktop or `Documents\Flowmodoro`), then double-click **`Flowmodoro.exe`**.
+            3. If Windows SmartScreen says *"Windows protected your PC"* (normal for unsigned open-source apps), click **More info** → **Run anyway**.
+          files: |
+            release-out/Flowmodoro.exe
+            release-out/Flowmodoro-win-x64.zip

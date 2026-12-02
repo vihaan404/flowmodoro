@@ -1,0 +1,767 @@
+<UserControl x:Class="Flowmodoro.Views.Tabs.TestArenaTabView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="1800" d:DesignWidth="950">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Flowmodoro;component/Resources/DashboardStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <ScrollViewer x:Name="TestArenaView" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="32,8,32,80">
+
+            <!-- Reactor Meltdown Hazard Banner (Visible when Meltdown is active) -->
+            <Border x:Name="MeltdownHazardBanner"
+                    Visibility="Collapsed"
+                    Background="#33FF2A2A"
+                    BorderBrush="#FF2A2A"
+                    BorderThickness="1.5"
+                    CornerRadius="10"
+                    Padding="20,16"
+                    Margin="0,0,0,24">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="⚠" FontSize="26" Foreground="#FF2A2A" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="REACTOR MELTDOWN ACTIVE · PROTOCOL BREACH" FontFamily="{StaticResource FontMono}" FontSize="12.5" FontWeight="Bold" Foreground="#FF2A2A"/>
+                        <TextBlock Text="A scheduled exam was abandoned before completion without a logged score. System overload penalty locks colors until 4:00 AM." FontSize="12.5" Foreground="{StaticResource InkBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnDashboardDoneTest"
+                                Content="✓ I Done The Test"
+                                Style="{StaticResource AccentButtonStyle}"
+                                Background="#2E7D32"
+                                Padding="12,8"
+                                Margin="0,0,8,0"
+                                Click="BtnDashboardDoneTest_Click"/>
+                        <Button x:Name="BtnDashboardReignite"
+                                Content="⚡ Re-ignite"
+                                Style="{StaticResource AccentButtonStyle}"
+                                Background="#D2482A"
+                                Padding="12,8"
+                                Margin="0,0,8,0"
+                                Click="BtnDashboardReignite_Click"/>
+                        <Button x:Name="BtnDashboardClearHazard"
+                                Content="🛠 Clear (Dev Mode)"
+                                Style="{StaticResource ActionButtonStyle}"
+                                Padding="10,8"
+                                Click="BtnDashboardClearHazard_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 1. BATTLE CAMPAIGN CALENDAR (Top Overview) -->
+            <Border Background="{StaticResource PaperBrush}"
+                    BorderBrush="{StaticResource RuleBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="24,20"
+                    Margin="0,0,0,16">
+                <StackPanel>
+                    <!-- Header: Month Title, Navigation & Schedule Toggle -->
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="BATTLE CAMPAIGN CALENDAR" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink3Brush}"/>
+                            <TextBlock x:Name="TxtCalendarMonthTitle" Text="OCTOBER 2026" FontFamily="{StaticResource FontDisplay}" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource InkBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnPrevMonth" Content="◀ Prev" Style="{StaticResource ActionButtonStyle}" Padding="10,6" Margin="0,0,6,0" Click="BtnPrevMonth_Click"/>
+                            <Button x:Name="BtnCalendarToday" Content="Current Month" Style="{StaticResource ActionButtonStyle}" Padding="10,6" Margin="0,0,6,0" Click="BtnCalendarToday_Click"/>
+                            <Button x:Name="BtnNextMonth" Content="Next ▶" Style="{StaticResource ActionButtonStyle}" Padding="10,6" Margin="0,0,10,0" Click="BtnNextMonth_Click"/>
+                            <Button x:Name="BtnToggleScheduler"
+                                    Content="+ Schedule Test"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Padding="14,7"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Click="BtnToggleScheduler_Click"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 7 Column Day-of-Week Headers -->
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="MON" FontFamily="{StaticResource FontMono}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Ink3Brush}" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="TUE" FontFamily="{StaticResource FontMono}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Ink3Brush}" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="WED" FontFamily="{StaticResource FontMono}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Ink3Brush}" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Text="THU" FontFamily="{StaticResource FontMono}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Ink3Brush}" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="4" Text="FRI" FontFamily="{StaticResource FontMono}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Ink3Brush}" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="5" Text="SAT" FontFamily="{StaticResource FontMono}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SealBrush}" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="6" Text="SUN" FontFamily="{StaticResource FontMono}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SealBrush}" HorizontalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- Calendar Month Grid Container -->
+                    <UniformGrid x:Name="CalendarMonthGrid" Columns="7"/>
+
+                    <!-- Active Date Filter Strip (when a day is selected in Calendar) -->
+                    <Border x:Name="CalendarFilterStrip" Visibility="Collapsed" Background="{StaticResource Paper2Brush}" BorderBrush="{StaticResource RuleBrush}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,12,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="DATE FILTER:" FontFamily="{StaticResource FontMono}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource Ink3Brush}" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="TxtCalendarFilterStatus" Text="Showing tests for Nov 08, 2026" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource InkBrush}"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="✕ Clear Filter" Style="{StaticResource ActionButtonStyle}" Padding="10,4" FontSize="11" Click="BtnClearCalendarFilter_Click"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- 2. QUICK-SCHEDULE DRAWER (Collapsible) -->
+            <Border x:Name="PanelSchedulerCard"
+                    Visibility="Collapsed"
+                    Background="{StaticResource PaperBrush}"
+                    BorderBrush="{StaticResource RuleBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="24,20"
+                    Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="TEST ARENA · EXAM SCHEDULER" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink3Brush}"/>
+                            <TextBlock Text="Automated Exam Ignition &amp; Focused Drill Protocol" FontFamily="{StaticResource FontDisplay}" FontSize="21" FontWeight="SemiBold" Foreground="{StaticResource InkBrush}" Margin="0,2,0,0"/>
+                            <TextBlock Text="Schedule upcoming practice drills with automatic countdown ignition." FontSize="13" Foreground="{StaticResource Ink2Brush}" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        
+                        <!-- Schedule Mode Selector -->
+                        <Border Grid.Column="1" Background="{StaticResource Paper2Brush}" BorderBrush="{StaticResource RuleBrush}" BorderThickness="1" CornerRadius="16" Padding="3" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="RbScheduleSingle"
+                                             Content="✍️ Single Test"
+                                             GroupName="ScheduleMode"
+                                             IsChecked="True"
+                                             Style="{StaticResource PillRadioStyle}"
+                                             Checked="ScheduleMode_Checked"/>
+                                <RadioButton x:Name="RbScheduleBatch"
+                                             Content="📋 Mass Batch Campaign"
+                                             GroupName="ScheduleMode"
+                                             Margin="4,0,0,0"
+                                             Style="{StaticResource PillRadioStyle}"
+                                             Checked="ScheduleMode_Checked"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Mode 1: Single Test Form -->
+                    <StackPanel x:Name="PanelSingleSchedule" Visibility="Visible">
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Standalone drill configuration &amp; target URLs:" FontSize="12.5" Foreground="{StaticResource Ink3Brush}" VerticalAlignment="Center"/>
+                            <Button x:Name="BtnPasteFromClipboard"
+                                    Grid.Column="1"
+                                    Content="📋 Paste from Clipboard"
+                                    Style="{StaticResource ActionButtonStyle}"
+                                    Padding="12,6"
+                                    VerticalAlignment="Center"
+                                    Click="BtnPasteFromClipboard_Click"/>
+                        </Grid>
+
+                        <!-- Input Grid -->
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="3*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Test Title -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="TEST / QUIZ TITLE" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource Ink3Brush}" Margin="0,0,0,6"/>
+                                <Border Background="#F0EAE1"
+                                        BorderBrush="{StaticResource RuleBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="12,5,12,5">
+                                    <Grid>
+                                        <TextBox x:Name="TxtTestTitle"
+                                                 Background="Transparent"
+                                                 Foreground="{StaticResource InkBrush}"
+                                                 CaretBrush="{StaticResource SealBrush}"
+                                                 BorderThickness="0"
+                                                 FontSize="13.5"
+                                                 VerticalContentAlignment="Center"
+                                                 Padding="0,4"
+                                                 TextChanged="TxtTestTitle_TextChanged"/>
+                                        <TextBlock x:Name="TxtTestTitleWatermark"
+                                                   Text="e.g. GATE CS Full-Length Mock 01"
+                                                   FontSize="13.5"
+                                                   Foreground="{StaticResource Ink3Brush}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="2,0,0,0"
+                                                   IsHitTestVisible="False"/>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Direct Test URL -->
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="DIRECT TEST URL (Opens fullscreen at T-0)" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource Ink3Brush}" Margin="0,0,0,6"/>
+                                <Border Background="#F0EAE1"
+                                        BorderBrush="{StaticResource RuleBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="12,5,12,5">
+                                    <Grid>
+                                        <TextBox x:Name="TxtTestUrl"
+                                                 Background="Transparent"
+                                                 Foreground="{StaticResource InkBrush}"
+                                                 CaretBrush="{StaticResource SealBrush}"
+                                                 BorderThickness="0"
+                                                 FontSize="13.5"
+                                                 VerticalContentAlignment="Center"
+                                                 Padding="0,4"
+                                                 TextChanged="TxtTestUrl_TextChanged"/>
+                                        <TextBlock x:Name="TxtTestUrlWatermark"
+                                                   Text="https://gateoverflow.in/quiz/... or portal test link"
+                                                   FontSize="13.5"
+                                                   Foreground="{StaticResource Ink3Brush}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="2,0,0,0"
+                                                   IsHitTestVisible="False"/>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="2*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Portal / Login URL (Optional) -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="PORTAL LOGIN URL (T-15m PRE-LOGIN, OPTIONAL)" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource Ink3Brush}" Margin="0,0,0,6"/>
+                                <Border Background="#F0EAE1"
+                                        BorderBrush="{StaticResource RuleBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="12,5,12,5">
+                                    <Grid>
+                                        <TextBox x:Name="TxtPortalUrl"
+                                                 Background="Transparent"
+                                                 Foreground="{StaticResource InkBrush}"
+                                                 CaretBrush="{StaticResource SealBrush}"
+                                                 BorderThickness="0"
+                                                 FontSize="13.5"
+                                                 VerticalContentAlignment="Center"
+                                                 Padding="0,4"
+                                                 TextChanged="TxtPortalUrl_TextChanged"/>
+                                        <TextBlock x:Name="TxtPortalUrlWatermark"
+                                                   Text="https://examportal.org/login (optional pre-login)"
+                                                   FontSize="13.5"
+                                                   Foreground="{StaticResource Ink3Brush}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="2,0,0,0"
+                                                   IsHitTestVisible="False"/>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Exam Date -->
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="EXAM DATE" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource Ink3Brush}" Margin="0,0,0,6"/>
+                                <DatePicker x:Name="DpTestDate"
+                                            Height="38"
+                                            SelectedDateFormat="Short"/>
+                            </StackPanel>
+
+                            <!-- Scheduled Time Selector -->
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="START TIME" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource Ink3Brush}" Margin="0,0,0,6"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.35*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="CboTestHour" Grid.Column="0" Height="38" Style="{StaticResource SplitLeftComboBox}"/>
+                                    <ComboBox x:Name="CboTestMinute" Grid.Column="1" Height="38" Style="{StaticResource SplitRightComboBox}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Presets & Add Button Row -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+                                <Border Background="{StaticResource Paper2Brush}" CornerRadius="10" Padding="8,4" Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Date:" FontSize="11" FontFamily="{StaticResource FontMono}" Foreground="{StaticResource Ink3Brush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <Button Content="Today" Style="{StaticResource ActionButtonStyle}" Padding="8,3" Margin="0,0,4,0" FontSize="11.5" Click="BtnDateToday_Click"/>
+                                        <Button Content="Tomorrow" Style="{StaticResource ActionButtonStyle}" Padding="8,3" Margin="0,0,4,0" FontSize="11.5" Click="BtnDateTomorrow_Click"/>
+                                        <Button Content="This Sunday" Style="{StaticResource ActionButtonStyle}" Padding="8,3" Margin="0,0,4,0" FontSize="11.5" Click="BtnDateThisSunday_Click"/>
+                                        <Button Content="Next Sunday" Style="{StaticResource ActionButtonStyle}" Padding="8,3" Margin="0,0,0,0" FontSize="11.5" Click="BtnDateNextSunday_Click"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="{StaticResource Paper2Brush}" CornerRadius="10" Padding="8,4" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Time:" FontSize="11" FontFamily="{StaticResource FontMono}" Foreground="{StaticResource Ink3Brush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <Button Content="10:00 AM" Style="{StaticResource ActionButtonStyle}" Padding="8,3" Margin="0,0,4,0" FontSize="11.5" Click="BtnTime10am_Click"/>
+                                        <Button Content="02:00 PM" Style="{StaticResource ActionButtonStyle}" Padding="8,3" Margin="0,0,4,0" FontSize="11.5" Click="BtnTime2pm_Click"/>
+                                        <Button Content="06:00 PM" Style="{StaticResource ActionButtonStyle}" Padding="8,3" Margin="0,0,4,0" FontSize="11.5" Click="BtnTime6pm_Click"/>
+                                        <Button Content="+15m" Style="{StaticResource ActionButtonStyle}" Padding="8,3" Margin="0,0,0,0" FontSize="11.5" Click="BtnPreset15m_Click"/>
+                                    </StackPanel>
+                                </Border>
+                            </WrapPanel>
+                            <Button x:Name="BtnAddScheduledTest"
+                                    Grid.Column="1"
+                                    Content="⚔️ Schedule Test"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Padding="22,10"
+                                    FontSize="13.5"
+                                    FontWeight="SemiBold"
+                                    Click="BtnAddScheduledTest_Click"/>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Mode 2: Mass Batch Campaign Importer -->
+                    <StackPanel x:Name="PanelBatchSchedule" Visibility="Collapsed">
+                        <!-- Anchor & Defaults Bar -->
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Day 1 Anchor Date -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="DAY 1 ANCHOR DATE (CALCULATES DAY 1, 2, 5...)" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource Ink3Brush}" Margin="0,0,0,6"/>
+                                <DatePicker x:Name="DpBatchAnchorDate"
+                                            Height="38"
+                                            SelectedDateFormat="Short"
+                                            SelectedDateChanged="BatchParams_Changed"/>
+                                <WrapPanel Margin="0,6,0,0">
+                                    <Button Content="Tomorrow" Style="{StaticResource ActionButtonStyle}" Padding="6,2" Margin="0,0,4,0" FontSize="11" Click="BtnBatchDateTomorrow_Click"/>
+                                    <Button Content="Today" Style="{StaticResource ActionButtonStyle}" Padding="6,2" Margin="0,0,4,0" FontSize="11" Click="BtnBatchDateToday_Click"/>
+                                    <Button Content="Next Monday" Style="{StaticResource ActionButtonStyle}" Padding="6,2" Margin="0,0,4,0" FontSize="11" Click="BtnBatchDateNextMon_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <!-- Default Fallback Time -->
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="DEFAULT EXAM TIME (FOR LINES WITHOUT EXPLICIT TIME)" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource Ink3Brush}" Margin="0,0,0,6"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.35*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="CboBatchHour" Grid.Column="0" Height="38" Style="{StaticResource SplitLeftComboBox}" SelectionChanged="BatchParams_Changed"/>
+                                    <ComboBox x:Name="CboBatchMinute" Grid.Column="1" Height="38" Style="{StaticResource SplitRightComboBox}" SelectionChanged="BatchParams_Changed"/>
+                                </Grid>
+                                <WrapPanel Margin="0,6,0,0">
+                                    <Button Content="10:00 AM" Style="{StaticResource ActionButtonStyle}" Padding="6,2" Margin="0,0,4,0" FontSize="11" Click="BtnBatchTime10am_Click"/>
+                                    <Button Content="02:00 PM" Style="{StaticResource ActionButtonStyle}" Padding="6,2" Margin="0,0,4,0" FontSize="11" Click="BtnBatchTime2pm_Click"/>
+                                    <Button Content="06:00 PM" Style="{StaticResource ActionButtonStyle}" Padding="6,2" Margin="0,0,4,0" FontSize="11" Click="BtnBatchTime6pm_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <!-- Helper Actions -->
+                            <StackPanel Grid.Column="4" VerticalAlignment="Top" Margin="0,20,0,0">
+                                <Button x:Name="BtnBatchPasteSample"
+                                        Content="📋 Load Sample Format"
+                                        Style="{StaticResource ActionButtonStyle}"
+                                        Padding="12,6"
+                                        Margin="0,0,0,6"
+                                        Click="BtnBatchPasteSample_Click"/>
+                                <Button x:Name="BtnBatchPasteClipboard"
+                                        Content="📥 Paste from Clipboard"
+                                        Style="{StaticResource ActionButtonStyle}"
+                                        Padding="12,6"
+                                        Click="BtnBatchPasteClipboard_Click"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Multi-line Campaign Input Area -->
+                        <StackPanel Margin="0,0,0,12">
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="PASTE CAMPAIGN (Format: Day N: [Title] | [URL] | [Optional Time] or Tab-separated from Excel)" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource Ink3Brush}"/>
+                                <TextBlock Grid.Column="1" Text="Lines with # or // are ignored as notes" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource Ink3Brush}"/>
+                            </Grid>
+                            <Border Background="#FAF6F0"
+                                    BorderBrush="{StaticResource RuleBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="10,8">
+                                <TextBox x:Name="TxtBatchInput"
+                                         AcceptsReturn="True"
+                                         AcceptsTab="True"
+                                         VerticalScrollBarVisibility="Auto"
+                                         Height="120"
+                                         FontFamily="{StaticResource FontMono}"
+                                         FontSize="12"
+                                         Background="Transparent"
+                                         Foreground="{StaticResource InkBrush}"
+                                         CaretBrush="{StaticResource SealBrush}"
+                                         BorderThickness="0"
+                                         TextChanged="TxtBatchInput_TextChanged"/>
+                            </Border>
+                            <CheckBox x:Name="ChkOptimizeGateOverflow"
+                                      Content="⚡ Optimize GateOverflow URLs (/exam/ID → direct 1-click /quiz/?exam_id=ID)"
+                                      IsChecked="True"
+                                      FontFamily="{StaticResource FontMono}"
+                                      FontSize="11"
+                                      Foreground="{StaticResource Ink2Brush}"
+                                      Margin="0,6,0,0"
+                                      Checked="BatchParams_Changed"
+                                      Unchecked="BatchParams_Changed"/>
+                        </StackPanel>
+
+                        <!-- Live Parsed Preview Box -->
+                        <Border Background="#FAF6F0"
+                                BorderBrush="{StaticResource RuleBrush}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="14"
+                                Margin="0,0,0,14">
+                            <StackPanel>
+                                <!-- Preview Header -->
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="LIVE CAMPAIGN PREVIEW:" FontFamily="{StaticResource FontMono}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource InkBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtBatchSummary" Text="Paste or type your test campaign above." FontFamily="{StaticResource FontMono}" FontSize="11" Foreground="{StaticResource Ink2Brush}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Shift Start:" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink3Brush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <Button Content="◀ -1d" ToolTip="Shift campaign start back by 1 day" Style="{StaticResource ActionButtonStyle}" Padding="6,2" Margin="0,0,4,0" FontSize="10.5" Click="BtnShiftMinus1d_Click"/>
+                                        <Button Content="+1d ▶" ToolTip="Shift campaign start forward by 1 day" Style="{StaticResource ActionButtonStyle}" Padding="6,2" Margin="0,0,4,0" FontSize="10.5" Click="BtnShiftPlus1d_Click"/>
+                                        <Button Content="+2d" ToolTip="Shift campaign start forward by 2 days" Style="{StaticResource ActionButtonStyle}" Padding="6,2" FontSize="10.5" Click="BtnShiftPlus2d_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Table Header Row -->
+                                <Border Background="#EFECE6" CornerRadius="4" Padding="8,5" Margin="0,0,0,6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="60"/>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="80"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="190"/>
+                                            <ColumnDefinition Width="70"/>
+                                            <ColumnDefinition Width="90"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="DAY #" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Ink3Brush}"/>
+                                        <TextBlock Grid.Column="1" Text="SCHEDULED DATE" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Ink3Brush}"/>
+                                        <TextBlock Grid.Column="2" Text="TIME" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Ink3Brush}"/>
+                                        <TextBlock Grid.Column="3" Text="TEST TITLE" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Ink3Brush}"/>
+                                        <TextBlock Grid.Column="4" Text="TEST URL / PORTAL" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Ink3Brush}"/>
+                                        <TextBlock Grid.Column="5" Text="STATUS" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Ink3Brush}"/>
+                                        <TextBlock Grid.Column="6" Text="ACTIONS" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Ink3Brush}"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Scrollable Preview Rows -->
+                                <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl x:Name="IcBatchPreview">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{Binding RowBackground}" BorderBrush="#F4F4F5" BorderThickness="0,0,0,1" Padding="8,6">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="60"/>
+                                                            <ColumnDefinition Width="120"/>
+                                                            <ColumnDefinition Width="80"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="190"/>
+                                                            <ColumnDefinition Width="70"/>
+                                                            <ColumnDefinition Width="90"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <!-- Day # -->
+                                                        <Border Grid.Column="0" Background="#F4F4F5" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding FormattedDayLabel}" FontFamily="{StaticResource FontMono}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource InkBrush}"/>
+                                                        </Border>
+
+                                                        <!-- Date -->
+                                                        <TextBlock Grid.Column="1" Text="{Binding FormattedDate}" FontFamily="{StaticResource FontMono}" FontSize="11" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
+
+                                                        <!-- Time -->
+                                                        <TextBlock Grid.Column="2" Text="{Binding FormattedTime}" FontFamily="{StaticResource FontMono}" FontSize="11" Foreground="{StaticResource Ink2Brush}" VerticalAlignment="Center"/>
+
+                                                        <!-- Title -->
+                                                        <TextBlock Grid.Column="3" Text="{Binding Title}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource InkBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" VerticalAlignment="Center"/>
+
+                                                        <!-- URL -->
+                                                        <TextBlock Grid.Column="4" Text="{Binding UrlDisplay}" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink3Brush}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" VerticalAlignment="Center"/>
+
+                                                        <!-- Status Badge -->
+                                                        <Border Grid.Column="5" Background="{Binding StatusBadgeBg}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="{Binding ErrorMessage}">
+                                                            <TextBlock Text="{Binding StatusBadgeText}" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{Binding StatusBadgeFg}"/>
+                                                        </Border>
+
+                                                        <!-- Row Action Buttons -->
+                                                        <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Button Content="◀"
+                                                                    ToolTip="Move test to previous day (Day N-1)"
+                                                                    Style="{StaticResource ActionButtonStyle}"
+                                                                    Padding="5,2"
+                                                                    Margin="0,0,3,0"
+                                                                    FontSize="10"
+                                                                    Tag="{Binding}"
+                                                                    Click="BtnRowDayBack_Click"/>
+                                                            <Button Content="▶"
+                                                                    ToolTip="Move test to next day (Day N+1)"
+                                                                    Style="{StaticResource ActionButtonStyle}"
+                                                                    Padding="5,2"
+                                                                    Margin="0,0,4,0"
+                                                                    FontSize="10"
+                                                                    Tag="{Binding}"
+                                                                    Click="BtnRowDayForward_Click"/>
+                                                            <Button Content="✕"
+                                                                    ToolTip="Remove test from campaign"
+                                                                    Style="{StaticResource ActionButtonStyle}"
+                                                                    Padding="6,2"
+                                                                    FontSize="10.5"
+                                                                    FontWeight="Bold"
+                                                                    Foreground="#DC2626"
+                                                                    Tag="{Binding}"
+                                                                    Click="BtnRowDelete_Click"/>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Bottom Commit Action Bar -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnBatchClear"
+                                        Content="🗑️ Clear Input"
+                                        Style="{StaticResource ActionButtonStyle}"
+                                        Padding="12,8"
+                                        Margin="0,0,12,0"
+                                        Click="BtnBatchClear_Click"/>
+                                <TextBlock Text="Tip: Gaps between days (e.g. Day 1, Day 2, Day 5) automatically keep revision/rest days free."
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource Ink3Brush}"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <Button x:Name="BtnBatchScheduleAll"
+                                    Grid.Column="1"
+                                    Content="🚀 Schedule All Tests"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Padding="22,10"
+                                    FontWeight="Bold"
+                                    IsEnabled="False"
+                                    Click="BtnBatchScheduleAll_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. UPCOMING BATTLE MAP -->
+            <Border Background="{StaticResource PaperBrush}"
+                    BorderBrush="{StaticResource RuleBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="24,20"
+                    Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid Margin="0,0,0,16">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="UPCOMING BATTLE MAP" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink3Brush}" VerticalAlignment="Center"/>
+                                <TextBlock Text=" · " FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink3Brush}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtUpcomingCount" Text="0 scheduled" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink2Brush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="Scheduled exams &amp; drills" FontFamily="{StaticResource FontDisplay}" FontSize="24" Foreground="{StaticResource InkBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel x:Name="ScheduledTestsPanel" Orientation="Vertical"/>
+
+                    <TextBlock x:Name="TxtNoScheduledTests"
+                               Text="No tests currently scheduled. Click '+ Schedule Test' above to lock in your next exam."
+                               FontSize="13.5"
+                               Foreground="{StaticResource Ink3Brush}"
+                               Margin="0,8,0,8"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 4. TEST SCORECARD & DEBRIEF HISTORY (Filterable, Numbered Archive) -->
+            <Border Background="{StaticResource PaperBrush}"
+                    BorderBrush="{StaticResource RuleBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="24,20">
+                <StackPanel>
+                    <!-- Header: Title + Inline Search -->
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="TEST SCORECARD &amp; DEBRIEF HISTORY" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink3Brush}" VerticalAlignment="Center"/>
+                                <TextBlock Text=" · " FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink3Brush}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtCompletedCount" Text="0 shown" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink2Brush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="Exam archive" FontFamily="{StaticResource FontDisplay}" FontSize="24" Foreground="{StaticResource InkBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
+
+                        <!-- Compact Inline Search Box -->
+                        <Border Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Width="230"
+                                Background="{StaticResource Paper2Brush}"
+                                BorderBrush="{StaticResource RuleBrush}"
+                                BorderThickness="1"
+                                CornerRadius="16"
+                                Padding="12,5,8,5">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtHistorySearch"
+                                         Grid.Column="0"
+                                         Background="Transparent"
+                                         Foreground="{StaticResource InkBrush}"
+                                         CaretBrush="{StaticResource SealBrush}"
+                                         BorderThickness="0"
+                                         FontSize="12.5"
+                                         VerticalContentAlignment="Center"
+                                         TextChanged="TxtHistorySearch_TextChanged"/>
+                                <TextBlock x:Name="TxtHistorySearchWatermark"
+                                           Grid.Column="0"
+                                           Text="Search title or subject..."
+                                           FontSize="12.5"
+                                           Foreground="{StaticResource Ink3Brush}"
+                                           VerticalAlignment="Center"
+                                           Margin="2,0,0,0"
+                                           IsHitTestVisible="False"/>
+                                <Button x:Name="BtnClearHistorySearch"
+                                        Grid.Column="1"
+                                        Content="✕"
+                                        Visibility="Collapsed"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Foreground="{StaticResource Ink3Brush}"
+                                        FontSize="11"
+                                        Padding="4,0"
+                                        Cursor="Hand"
+                                        Click="BtnClearHistorySearch_Click"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Segmented Category Filter Pills (Default: Completed) -->
+                    <Border HorizontalAlignment="Left"
+                            Background="{StaticResource Paper2Brush}"
+                            BorderBrush="{StaticResource RuleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="18"
+                            Padding="3"
+                            Margin="0,0,0,16">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="RbHistoryCompleted"
+                                         Content="Completed (0)"
+                                         GroupName="HistoryFilter"
+                                         IsChecked="True"
+                                         Style="{StaticResource PillRadioStyle}"
+                                         Checked="HistoryFilter_Checked"/>
+                            <RadioButton x:Name="RbHistoryPdf"
+                                         Content="With PDF (0)"
+                                         GroupName="HistoryFilter"
+                                         Margin="2,0,0,0"
+                                         Style="{StaticResource PillRadioStyle}"
+                                         Checked="HistoryFilter_Checked"/>
+                            <RadioButton x:Name="RbHistoryShelved"
+                                         Content="Shelved (0)"
+                                         GroupName="HistoryFilter"
+                                         Margin="2,0,0,0"
+                                         Style="{StaticResource PillRadioStyle}"
+                                         Checked="HistoryFilter_Checked"/>
+                            <RadioButton x:Name="RbHistoryFailed"
+                                         Content="Missed / Failed (0)"
+                                         GroupName="HistoryFilter"
+                                         Margin="2,0,0,0"
+                                         Style="{StaticResource PillRadioStyle}"
+                                         Checked="HistoryFilter_Checked"/>
+                            <RadioButton x:Name="RbHistoryAll"
+                                         Content="All (0)"
+                                         GroupName="HistoryFilter"
+                                         Margin="2,0,0,0"
+                                         Style="{StaticResource PillRadioStyle}"
+                                         Checked="HistoryFilter_Checked"/>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel x:Name="TestScorecardHistoryPanel" Orientation="Vertical"/>
+
+                    <TextBlock x:Name="TxtNoScorecardHistory"
+                               Text="No tests match this filter."
+                               FontSize="13.5"
+                               Foreground="{StaticResource Ink3Brush}"
+                               Margin="0,8,0,8"/>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

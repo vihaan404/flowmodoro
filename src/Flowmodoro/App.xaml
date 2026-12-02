@@ -1,0 +1,86 @@
+<Application x:Class="Flowmodoro.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Flowmodoro">
+    <Application.Resources>
+        <!-- Washi & Sumi Bundled Font Families -->
+        <FontFamily x:Key="FontDisplay">pack://application:,,,/Resources/Fonts/#Fraunces 9pt, pack://application:,,,/Resources/Fonts/#Fraunces, Georgia, Serif</FontFamily>
+        <FontFamily x:Key="FontSans">pack://application:,,,/Resources/Fonts/#Instrument Sans, Segoe UI Variable Text, Segoe UI</FontFamily>
+        <FontFamily x:Key="FontMono">pack://application:,,,/Resources/Fonts/#JetBrains Mono, Cascadia Mono, Consolas</FontFamily>
+
+        <!-- Washi & Sumi Color Palette -->
+        <Color x:Key="PaperColor">#F4EEE3</Color>
+        <Color x:Key="Paper2Color">#EBE3D4</Color>
+        <Color x:Key="Paper3Color">#E1D7C4</Color>
+        <Color x:Key="InkColor">#1D1A16</Color>
+        <Color x:Key="Ink2Color">#4A443B</Color>
+        <Color x:Key="Ink3Color">#8A8173</Color>
+        <Color x:Key="RuleColor">#D6CBB6</Color>
+        <Color x:Key="SealColor">#D2482A</Color>
+        <Color x:Key="SealSoftColor">#F1D3C6</Color>
+        <Color x:Key="MossColor">#5F7348</Color>
+        <Color x:Key="MossSoftColor">#DFE4CF</Color>
+        <Color x:Key="OchreColor">#C08A26</Color>
+        <Color x:Key="OchreSoftColor">#F0E0BB</Color>
+        <Color x:Key="LacquerColor">#17140F</Color>
+        <Color x:Key="Lacquer2Color">#221E18</Color>
+
+        <SolidColorBrush x:Key="PaperBrush" Color="{StaticResource PaperColor}"/>
+        <SolidColorBrush x:Key="Paper2Brush" Color="{StaticResource Paper2Color}"/>
+        <SolidColorBrush x:Key="Paper3Brush" Color="{StaticResource Paper3Color}"/>
+        <SolidColorBrush x:Key="InkBrush" Color="{StaticResource InkColor}"/>
+        <SolidColorBrush x:Key="Ink2Brush" Color="{StaticResource Ink2Color}"/>
+        <SolidColorBrush x:Key="Ink3Brush" Color="{StaticResource Ink3Color}"/>
+        <SolidColorBrush x:Key="RuleBrush" Color="{StaticResource RuleColor}"/>
+        <SolidColorBrush x:Key="SealBrush" Color="{StaticResource SealColor}"/>
+        <SolidColorBrush x:Key="SealSoftBrush" Color="{StaticResource SealSoftColor}"/>
+        <SolidColorBrush x:Key="MossBrush" Color="{StaticResource MossColor}"/>
+        <SolidColorBrush x:Key="MossSoftBrush" Color="{StaticResource MossSoftColor}"/>
+        <SolidColorBrush x:Key="OchreBrush" Color="{StaticResource OchreColor}"/>
+        <SolidColorBrush x:Key="OchreSoftBrush" Color="{StaticResource OchreSoftColor}"/>
+        <SolidColorBrush x:Key="LacquerBrush" Color="{StaticResource LacquerColor}"/>
+        <SolidColorBrush x:Key="Lacquer2Brush" Color="{StaticResource Lacquer2Color}"/>
+
+        <!-- Diagonal Drift Hatching Brush (135 deg seal stripes for Day Ribbon) -->
+        <LinearGradientBrush x:Key="DriftStripeBrush" StartPoint="0,0" EndPoint="8,8" MappingMode="Absolute" SpreadMethod="Repeat">
+            <GradientStop Color="#D9D2482A" Offset="0.0"/>
+            <GradientStop Color="#D9D2482A" Offset="0.48"/>
+            <GradientStop Color="#CCF1D3C6" Offset="0.50"/>
+            <GradientStop Color="#CCF1D3C6" Offset="1.0"/>
+        </LinearGradientBrush>
+
+        <!-- Vector Icon Geometries (Ported from icons.tsx / ui.tsx) -->
+        <Geometry x:Key="GeomEnso">M20 4.5c8.8 0 15.5 6.7 15.5 15.3 0 8.7-6.9 15.7-15.6 15.7C11.2 35.5 4.5 28.6 4.5 20c0-5.8 3-10.6 7.6-13.3</Geometry>
+        <Geometry x:Key="GeomPin">M9 4h6l-1 5 3 3v2H7v-2l3-3-1-5Z M12 14v6</Geometry>
+        <Geometry x:Key="GeomBreak">M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5v-4Z M16 11h1.5a2.5 2.5 0 0 1 0 5H16 M9 3c-.8 1 .8 2 0 3 M12 3c-.8 1 .8 2 0 3</Geometry>
+        <Geometry x:Key="GeomPlay">M7 5v14l11-7Z</Geometry>
+        <Geometry x:Key="GeomPause">M8.5 6v12M15.5 6v12</Geometry>
+        <Geometry x:Key="GeomStop">M8.5 6h7A2.5 2.5 0 0 1 18 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 15.5v-7A2.5 2.5 0 0 1 8.5 6Z</Geometry>
+        <Geometry x:Key="GeomPlus">M12 5v14M5 12h14</Geometry>
+        <Geometry x:Key="GeomCheck">M5 12.5 L9.2 16.5 L19 7</Geometry>
+        <Geometry x:Key="GeomList">M9 7h11M9 12h11M9 17h11 M3.7 7a0.8 0.8 0 1 0 1.6 0 0.8 0.8 0 1 0-1.6 0 M3.7 12a0.8 0.8 0 1 0 1.6 0 0.8 0.8 0 1 0-1.6 0 M3.7 17a0.8 0.8 0 1 0 1.6 0 0.8 0.8 0 1 0-1.6 0</Geometry>
+        <Geometry x:Key="GeomCollapse">M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7</Geometry>
+        <Geometry x:Key="GeomExpand">M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7</Geometry>
+        <Geometry x:Key="GeomLock">M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2Z M8 11V8a4 4 0 0 1 8 0v3</Geometry>
+        <Geometry x:Key="GeomUnlock">M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2Z M8 11V8a4 4 0 0 1 7.5-2</Geometry>
+        <Geometry x:Key="GeomDrift">M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0</Geometry>
+        <Geometry x:Key="GeomVault">M6 5h12a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9A2.5 2.5 0 0 1 6 5Z M8.8 12a3.2 3.2 0 1 0 6.4 0 3.2 3.2 0 1 0-6.4 0 M12 8.8V7M12 17v-1.8M7 19v1.5M17 19v1.5</Geometry>
+        <Geometry x:Key="GeomUp">M6 15 L12 9 L18 15</Geometry>
+        <Geometry x:Key="GeomDown">M6 9 L12 15 L18 9</Geometry>
+        <Geometry x:Key="GeomX">M6 6l12 12M18 6 6 18</Geometry>
+        <Geometry x:Key="GeomReturn">M20 5v7a3 3 0 0 1-3 3H5 M9 11l-4 4 4 4</Geometry>
+        <Geometry x:Key="GeomFlame">M12 21a6 6 0 0 0 6-6c0-4-3-5-3-9-3 1.5-4 4-4 6-1-1-1.5-2-1.5-3C7 10.5 6 12.5 6 15a6 6 0 0 0 6 6Z</Geometry>
+        <Geometry x:Key="GeomBolt">M13 3 5 14h6l-1 7 8-11h-6l1-7Z</Geometry>
+        <Geometry x:Key="GeomTarget">M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0 M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M11.1 12a0.9 0.9 0 1 0 1.8 0 0.9 0.9 0 1 0-1.8 0</Geometry>
+        <Geometry x:Key="GeomGhost">M6 20V11a6 6 0 0 1 12 0v9l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 20Z M9.1 11a0.9 0.9 0 1 0 1.8 0 0.9 0.9 0 1 0-1.8 0 M13.1 11a0.9 0.9 0 1 0 1.8 0 0.9 0.9 0 1 0-1.8 0</Geometry>
+        <Geometry x:Key="GeomPower">M12 3v8 M6.3 7a8 8 0 1 0 11.4 0</Geometry>
+        <Geometry x:Key="GeomSunrise">M4 18h16M7 18a5 5 0 0 1 10 0M12 6v3M5.5 10.5l1.5 1.5M18.5 10.5 17 12</Geometry>
+        <Geometry x:Key="GeomUnroll">M5 5h14M5 5v14h14V5 M9 10h6M9 14h4</Geometry>
+        <Geometry x:Key="GeomMin">M6 12h12</Geometry>
+        <Geometry x:Key="GeomSquare">M7.5 6h9A1.5 1.5 0 0 1 18 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 16.5v-9A1.5 1.5 0 0 1 7.5 6Z</Geometry>
+        <Geometry x:Key="GeomInfinity">M18.2 8A4 4 0 0 0 15 9.6L9 14.4A4 4 0 1 1 5.8 8 4 4 0 0 1 9 9.6l6 4.8a4 4 0 1 0 3.2-6.4Z</Geometry>
+        <Geometry x:Key="GeomHeadphones">M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3</Geometry>
+        <Geometry x:Key="GeomVolumeMute">M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6</Geometry>
+        <Geometry x:Key="GeomVolumeHigh">M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14</Geometry>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,192 @@
+<Window x:Class="Flowmodoro.Views.DashboardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:tabs="clr-namespace:Flowmodoro.Views.Tabs"
+        mc:Ignorable="d"
+        Title="Flowmodoro — Dashboard"
+        Height="880" Width="1000"
+        MinHeight="640" MinWidth="760"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="{StaticResource PaperBrush}"
+        Foreground="{StaticResource InkBrush}"
+        FontFamily="{StaticResource FontSans}"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="36"
+                            CornerRadius="18"
+                            ResizeBorderThickness="6"
+                            GlassFrameThickness="0"
+                            UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Flowmodoro;component/Resources/DashboardStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- Outer Washi Paper Window Frame -->
+    <Border BorderBrush="{StaticResource RuleBrush}" BorderThickness="1">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0.6,0.7">
+                <GradientStop Color="#F8F3EA" Offset="0.0"/>
+                <GradientStop Color="#F4EEE3" Offset="0.55"/>
+                <GradientStop Color="#F1EAE0" Offset="1.0"/>
+            </LinearGradientBrush>
+        </Border.Background>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="36"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- ROW 0: Custom Window Chrome Titlebar -->
+            <Border Grid.Row="0"
+                    Background="#66EBE3D4"
+                    BorderBrush="#B3D6CBB6"
+                    BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0"/>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button Style="{StaticResource ChromeButtonStyle}" ToolTip="Minimize" Click="BtnMinimize_Click">
+                            <Viewbox Width="12" Height="12">
+                                <Path Data="{StaticResource GeomMin}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.25" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Viewbox>
+                        </Button>
+                        <Button Style="{StaticResource ChromeButtonStyle}" ToolTip="Maximize / Restore" Click="BtnMaximize_Click">
+                            <Viewbox Width="11" Height="11">
+                                <Path Data="{StaticResource GeomSquare}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.25" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                            </Viewbox>
+                        </Button>
+                        <Button Style="{StaticResource ChromeCloseButtonStyle}" ToolTip="Close to Tray" Click="BtnCloseWindow_Click">
+                            <Viewbox Width="12" Height="12">
+                                <Path Data="{StaticResource GeomX}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.25" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Viewbox>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ROW 1: Editorial Header (BrandMark + Recessed Pill Tabs + Pin HUD) -->
+            <Grid Grid.Row="1" Margin="32,16,32,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Ensō + Hanko Seal BrandMark & Title -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Viewbox Width="34" Height="34" Margin="0,0,12,0" VerticalAlignment="Center">
+                        <Canvas Width="40" Height="40">
+                            <Path Data="{StaticResource GeomEnso}"
+                                  Stroke="{StaticResource InkBrush}"
+                                  StrokeThickness="3.4"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"/>
+                            <Rectangle Canvas.Left="14" Canvas.Top="14" Width="12" Height="12" RadiusX="3" RadiusY="3" Fill="{StaticResource SealBrush}">
+                                <Rectangle.RenderTransform>
+                                    <RotateTransform Angle="-8" CenterX="6" CenterY="6"/>
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
+                        </Canvas>
+                    </Viewbox>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock FontFamily="{StaticResource FontDisplay}" FontSize="24" Foreground="{StaticResource InkBrush}" Margin="0,-2,0,0">
+                            <Run Text="Flow"/><Run Text="modoro" FontStyle="Italic" FontWeight="Light" Foreground="{StaticResource Ink2Brush}"/>
+                        </TextBlock>
+                        <TextBlock x:Name="TxtHeaderGreeting"
+                                   Text="good afternoon · keep the ink wet"
+                                   FontFamily="{StaticResource FontMono}"
+                                   FontSize="10"
+                                   Foreground="{StaticResource Ink3Brush}"
+                                   Margin="0,1,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Center: Recessed Pill Navigation Switcher -->
+                <Border Grid.Column="1"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Background="#B3EBE3D4"
+                        BorderBrush="{StaticResource RuleBrush}"
+                        BorderThickness="1"
+                        CornerRadius="22"
+                        Padding="4">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="TabHistory" Content="Stats &amp; History" Style="{StaticResource TabButtonStyle}" IsChecked="True" Checked="Tab_Checked"/>
+                        <RadioButton x:Name="TabTestArena" Content="Test Arena" Style="{StaticResource TabButtonStyle}" Margin="2,0,0,0" Checked="Tab_Checked"/>
+                        <RadioButton x:Name="TabSettings" Content="Settings" Style="{StaticResource TabButtonStyle}" Margin="2,0,0,0" Checked="Tab_Checked"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Right: Pin HUD Pill Button -->
+                <Button x:Name="BtnPinHud"
+                        Grid.Column="2"
+                        Cursor="Hand"
+                        VerticalAlignment="Center"
+                        Click="BtnShowHud_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="pinBdr"
+                                    Background="Transparent"
+                                    BorderBrush="{StaticResource InkBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="18"
+                                    Padding="14,7">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Viewbox Width="13" Height="13" Margin="0,0,7,0" VerticalAlignment="Center">
+                                        <Path x:Name="pinIcon"
+                                              Data="{StaticResource GeomPin}"
+                                              Stroke="{StaticResource InkBrush}"
+                                              StrokeThickness="1.25"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              StrokeLineJoin="Round"/>
+                                    </Viewbox>
+                                    <TextBlock x:Name="pinTxt"
+                                               Text="Pin HUD"
+                                               FontSize="13"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource InkBrush}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="pinBdr" Property="Background" Value="{StaticResource InkBrush}"/>
+                                    <Setter TargetName="pinIcon" Property="Stroke" Value="{StaticResource PaperBrush}"/>
+                                    <Setter TargetName="pinTxt" Property="Foreground" Value="{StaticResource PaperBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+
+            <!-- ROW 2: Main Componentized Content Area -->
+            <Grid Grid.Row="2">
+                <tabs:StatsHistoryTabView x:Name="HistoryViewControl" Visibility="Visible"/>
+                <tabs:TestArenaTabView x:Name="TestArenaViewControl" Visibility="Collapsed"/>
+                <tabs:SettingsTabView x:Name="SettingsViewControl" Visibility="Collapsed"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

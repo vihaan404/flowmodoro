@@ -1,0 +1,29 @@
+## Visual Studio / .NET .gitignore
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.idea/
+.vscode/
+*.DotSettings.user
+*.pidb
+*.appx
+*.appxbundle
+*.msix
+*.msixbundle
+*.lnk
+.agents/
+dist/
+publish/
+
+# Local-only notes, agent directives & design references
+AGENTS.md
+DEEP_AUDIT.md
+ROADMAP.md
+TEST_SERIES_SPEC.md
+reference files for the redesign/
