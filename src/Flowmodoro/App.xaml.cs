@@ -56,11 +56,14 @@ public partial class App : Application
 
         Log($"OnStartup started. Profile={AppEnvironment.ProfileName}, Exe={Environment.ProcessPath}");
         // 0. CLI Snapshot Suite Routing (Runs standalone without UI or single-instance mutex lock)
-        if (e.Args.Length > 0 && Array.Exists(e.Args, a => a == "--snapshot-all" || a == "-s"))
+        if (e.Args.Length > 0 && Array.Exists(e.Args, a => a == "--snapshot-all" || a == "-s" || a == "--snapshot-readme"))
         {
             try
             {
-                VisualSnapshotService.Execute(e.Args);
+                if (Array.Exists(e.Args, a => a == "--snapshot-readme"))
+                    VisualSnapshotService.ExecuteReadmeAssets(e.Args);
+                else
+                    VisualSnapshotService.Execute(e.Args);
             }
             catch (Exception ex)
             {

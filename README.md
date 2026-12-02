@@ -1,87 +1,160 @@
 <div align="center">
 
+<img src="docs/assets/logo.svg" alt="Flowmodoro" width="76" height="76" />
+
 # Flowmodoro
 
-**A minimalist, floating Windows desktop Flowtime timer & deep-work companion.**  
-*Work as long as your focus lasts • Earn proportional breaks • Bank unused rest in your Break Vault*
+**The minimalist floating Flowtime timer for Windows.**  
+*Focus for as long as momentum holds. Earn proportional breaks. Keep your screen calm.*
 
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-2F6B5A?style=flat-square)](https://microsoft.com/windows)
-[![.NET](https://img.shields.io/badge/.NET-8.0%20WPF-1D1A16?style=flat-square)](https://dotnet.microsoft.com/)
-[![License](https://img.shields.io/badge/License-MIT-C08A26?style=flat-square)](LICENSE)
+<p>
+  <a href="https://github.com/vihaan404/flowmodoro/releases/latest">
+    <img src="https://img.shields.io/badge/Download_for_Windows-Flowmodoro.exe-1D1A16?style=for-the-badge&logo=windows&logoColor=F4EEE3" alt="Download Flowmodoro for Windows" />
+  </a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-2F6B5A?style=flat-square" alt="Windows 10 / 11" />
+  <img src="https://img.shields.io/badge/Runtime-Standalone_.exe_(No_.NET_Needed)-5F7348?style=flat-square" alt="Standalone exe" />
+  <img src="https://img.shields.io/badge/Privacy-100%25_Offline-C08A26?style=flat-square" alt="100% Offline" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-8A8173?style=flat-square" alt="MIT License" /></a>
+</p>
+
+<p>
+  <a href="#get-started-in-15-seconds">Download</a> ·
+  <a href="#the-floating-hud">Floating HUD</a> ·
+  <a href="#minimal-by-default-powerful-on-demand">Modules</a> ·
+  <a href="#keyboard-shortcuts">Shortcuts</a> ·
+  <a href="#for-developers">Build from Source</a>
+</p>
+
+<br />
+
+<img src="docs/assets/dashboard-hero.png" alt="Flowmodoro Dashboard — Washi Ledger, Tasks, Habits, and Focus Trajectory" width="920" />
 
 </div>
 
 ---
 
-## Download & Run (Windows 10 / 11)
+## Why Flowtime, not Pomodoro?
 
-No coding tools or `.NET` installation required:
+Traditional 25-minute timers interrupt you right when you finally hit deep focus. **Flowmodoro** adapts to how deep work actually happens:
 
-1. Go to the [**Latest Release**](https://github.com/vihaan404/flowmodoro/releases/latest) page.
-2. Under **Assets**, download **`Flowmodoro.exe`**.
-3. Put it in a folder where you want to keep it (e.g. `Documents\Flowmodoro` or your Desktop) and double-click **`Flowmodoro.exe`**.
-4. *(First time only)* Because this is an independent open-source app without a paid Windows code-signing certificate, Windows SmartScreen may show *"Windows protected your PC"*. Click **More info** → **Run anyway**.
-
-> **Tip:** Flowmodoro runs quietly in your system tray (bottom-right taskbar). Hover over the floating timer to reveal controls, or right-click it anytime to open the Dashboard & Settings.
-
----
-
-## Why Flowmodoro?
-
-Traditional Pomodoro timers force you to stop after an arbitrary 25 minutes—often right when you finally enter deep focus. **Flowmodoro** adapts to your natural rhythm:
-
-1. **Count-Up Flow**: Start the timer and stay immersed for as long as your focus holds.
-2. **Proportional Breaks**: Whenever you're ready to rest, Flowmodoro calculates your break automatically from your focus time (e.g., at `5:1`, 50 minutes of focus earns a 10-minute break).
-3. **The Break Vault**: End a break early or stop a focus session? Unused earned break time is automatically banked into your persistent **Break Vault**. Withdraw `+5m` when you want a longer rest, or let your Vault absorb overtime drift automatically.
-
-Designed with a calm, warm **Japanese stationery** aesthetic (washi paper, sumi ink typography, sage & terracotta accents) so it stays legible without visual clutter.
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <strong>1. Count up, not down</strong><br /><br />
+      Start a session and work uninterrupted for as long as your focus holds—whether that's 18 minutes or 95 minutes.
+    </td>
+    <td width="33%" valign="top">
+      <strong>2. Earn proportional rest</strong><br /><br />
+      Whenever you naturally finish a block, Flowmodoro calculates your break automatically (<code>5:1</code>, <code>4:1</code>, <code>3:1</code>, or custom). 50m of work earns a 10m break.
+    </td>
+    <td width="33%" valign="top">
+      <strong>3. Native, calm &amp; offline</strong><br /><br />
+      A native Windows desktop app crafted like fine stationery. No browser tabs, no sign-ups, no telemetry—all data stays on your PC.
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Features
+## Get Started in 15 Seconds
 
-### Minimal by Default, Powerful When You Want It
-Fresh installs start clean with just the floating Flowtime pill, Ghost Mode, Daily Tasks, Focus Stats, and audio cues—no setup wizard and no clutter. Open **Settings → Chapter 0 (Features & modules)** anytime to turn on extra systems:
-* **Break Vault** *(optional)*: Bank unused break time into a persistent Vault and withdraw `+5m` during breaks.
-* **Overtime / Drift Tracking** *(optional)*: Count overtime past break expiry instead of returning calmly to Idle—with a separate toggle for **Side Drift** vs **Center-Screen Drift Takeover**.
-* **Test Arena** *(optional)*: Schedule timed practice quizzes/exams with pre-flight portal reminders and post-session scorecards.
-* **Morning Ignition & Perpetual Mode** *(optional)*: Enable `First Blood` morning ignition, `Start with Windows`, or `Non-Neutral Mode` whenever you want stricter accountability.
+No installer wizard and no `.NET` download required:
 
-### Adaptive Floating HUD
-* **Ghost Mode**: Fades into a tight, unobtrusive timer pill when your cursor moves away, and smoothly expands on hover (showing the **`Alt + X`** global shortcut right on the main button).
-* **Smart Screen-Edge Docking**: Drag the floating pill anywhere on your screen; it anchors cleanly to whichever corner or edge you dock it near so expanding drawers never push it off-screen.
-* **Pause & Resume**: Interruptions happen—pause an active `FLOW` session without losing your elapsed time, then resume right where you left off.
-* **5-Minute Micro-Commitment Bar**: A subtle progress line across the first 5 minutes of `FLOW` to help beat starting friction.
+1. Open the [**Latest Release**](https://github.com/vihaan404/flowmodoro/releases/latest) page and download **`Flowmodoro.exe`**.
+2. Move it to a folder where you want to keep it (like `Desktop` or `Documents\Flowmodoro`) and double-click **`Flowmodoro.exe`**.
+3. Hover over the floating timer—or press **`Alt + X`** from any app—to start your first Flow session. Right-click the timer anytime to open the Dashboard & Settings.
 
-### Daily Focus Tasks & Recurring Habits
-* **HUD Task Drawer**: Toggle today's tasks directly beneath the clock, quick-add inline, double-click to edit, drag to reorder, and pin your `#1` task to the HUD while in `FLOW`.
-* **Recurring Daily Habits**: Configure daily habits in the Dashboard so they auto-populate each morning.
-* **4:00 AM Local Study-Day Rollover**: Late-night sessions after midnight still count toward the same study day.
+> [!NOTE]
+> **First-launch Windows SmartScreen prompt:** Because Flowmodoro is an independent open-source app without a paid Windows code-signing certificate, Windows may show *"Windows protected your PC"* the first time you open it. Click **More info** → **Run anyway**.
 
-### Crash-Safe Persistence & Audio
-* **Smart Stop & Exit Protection**: Closing the app or putting your PC to sleep automatically settles active focus/break state so you never lose tracked focus.
-* **Rolling Backups & Recovery**: Data is saved atomically in `%APPDATA%\Flowmodoro\` with rolling `.bak` backups and automatic recovery after unexpected shutdowns.
-* **Focus Trajectory & Stats**: Real-time metric cards, Focus Trajectory progression chart, daily history, and focus trim tools.
-* **Audio Cues & Custom Ambient Soundscape**: Built-in mechanical **Clock Tick** and **Bell Ding** sounds, synthesized presets, custom `.wav`/`.mp3` cue picker, and an optional Ambient Soundscape toggle where you can pick any `.mp3`/`.wav`/`.m4a` track on your PC.
+---
+
+## The Floating HUD
+
+Designed to sit quietly on top of your editor, browser, or PDFs without ever competing for attention. Drag it near any corner or screen edge and it anchors cleanly so expanding drawers never push it off-screen.
+
+<table>
+  <tr>
+    <td width="46%" align="center" valign="middle">
+      <img src="docs/assets/hud-ghost.png" alt="Ghost Mode compact floating pill" width="320" /><br />
+      <strong>Ghost Mode</strong><br />
+      <sub>Fades into a compact pill the moment your cursor leaves, with a subtle 5-minute progress ring to help beat starting friction.</sub>
+    </td>
+    <td width="54%" align="center" valign="middle">
+      <img src="docs/assets/hud-flow.png" alt="Expanded Flow HUD with Alt+X shortcut" width="420" /><br />
+      <strong>Hover to Control</strong><br />
+      <sub>Hover reveals your pinned #1 task, earned break readout, and one-tap controls—with the <code>Alt+X</code> global shortcut right on the button.</sub>
+    </td>
+  </tr>
+</table>
+
+<div align="center">
+  <br />
+  <img src="docs/assets/hud-tasks.png" alt="Floating HUD with inline task drawer" width="430" /><br />
+  <strong>Inline Task Drawer</strong><br />
+  <sub>Keep today's priorities right under the clock. Quick-add with Enter, drag to reorder, double-click to edit, or press <code>Shift+Enter</code> to add and jump straight into Flow. If you don't add tasks, it stays completely out of sight.</sub>
+</div>
+
+---
+
+## Minimal by Default. Powerful on Demand.
+
+Fresh installs start clean with just the floating Flowtime pill, Ghost Mode, Tasks & Daily Habits, Focus Stats, and tactile audio cues (**Clock Tick** & **Bell Ding**).
+
+Whenever you want stricter accountability or extra workflows, open **Settings → Chapter 0 (`Features & modules`)** and toggle on only what you use:
+
+<div align="center">
+  <br />
+  <img src="docs/assets/settings-modules.png" alt="Flowmodoro Settings — Chapter 0 Features & Modules" width="880" />
+</div>
+
+<br />
+
+| Module | What it unlocks |
+| :--- | :--- |
+| **Break Vault** | Bank leftover break time when you end a break early, withdraw `+5m` whenever you need extra rest, and track your Vault balance on the HUD & Dashboard. |
+| **Overtime / Drift Tracking** | Count overtime (`+MM:SS`) past break expiry instead of returning calmly to Idle—and optionally deduct overtime from your Break Vault. |
+| **Center-Screen Drift Takeover** | Choose between **Side Drift** (stays calmly docked where you placed the HUD) or **Center-Screen Takeover** (moves & scales to screen center until you resume work). |
+| **Test Arena** | Schedule timed practice quizzes & mock exams with pre-flight portal reminders, launch tracking, and post-session scorecards. |
+| **Custom Ambient Soundscape** | Pick any `.mp3`, `.wav`, or `.m4a` track on your PC for looping background audio with a HUD volume drawer and right-click 50% ducking. |
+| **Audio Cues & Presets** | Bundled mechanical **Clock Tick** and **Bell Ding**, six synthesized presets, master volume, and custom `.wav`/`.mp3` cue pickers. |
 
 ---
 
 ## Keyboard Shortcuts
 
+All shortcuts work globally from anywhere on Windows:
+
 | Shortcut | Action |
 | :--- | :--- |
-| **`Alt + X`** | Start Flow / Skip Warmup / Take Break / Bank Break Early |
-| **`Ctrl + Alt + P`** | Pause / Resume active Flow session |
+| **`Alt + X`** | Start Flow / Take Break / End Break (or Bank to Vault) |
+| **`Ctrl + Alt + P`** | Pause / Resume an active Flow session |
 | **`Ctrl + Alt + T`** | Toggle Today's Tasks drawer on the HUD |
-| **`Ctrl + Alt + D`** | Complete the `#1` uncompleted task |
+| **`Ctrl + Alt + D`** | Complete your `#1` uncompleted task |
 
 ---
 
-## Building from Source
+## Privacy & Crash-Safe Storage
+
+Flowmodoro is **100% offline and local-first**. Putting your PC to sleep or closing the app automatically settles active focus and break sessions so your tracked time is never lost.
+
+All data lives as readable JSON in `%APPDATA%\Flowmodoro\` with atomic writes, rolling `.bak` backups, and automatic crash recovery:
+* `settings.json` — HUD anchor position, Ghost Mode opacity, Flow ratio, enabled modules, and audio preferences.
+* `data.json` — Daily focus history, tasks, recurring habits, and optional Vault / Test Arena records.
+
+---
+
+## For Developers
+
+<details>
+<summary><strong>Build, test &amp; publish from source (.NET 8 WPF)</strong></summary>
 
 ### Prerequisites
-* **Windows 10 or Windows 11**
-* **[.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)** (Windows Desktop / WPF workload)
+* **OS:** Windows 10 or Windows 11
+* **SDK:** [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (Windows Desktop / WPF workload)
 
 ### Commands
 ```powershell
@@ -89,23 +162,22 @@ Fresh installs start clean with just the floating Flowtime pill, Ghost Mode, Dai
 git clone https://github.com/vihaan404/flowmodoro.git
 cd flowmodoro
 
-# Run the automated test suite
+# Run the automated xUnit test suite (154 tests)
 dotnet test tests/Flowmodoro.Tests/Flowmodoro.Tests.csproj
 
 # Run in development mode
 dotnet run --project src/Flowmodoro/Flowmodoro.csproj
 
 # Publish a standalone single-file Flowmodoro.exe (no .NET runtime needed on target PC)
-dotnet publish src/Flowmodoro/Flowmodoro.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+dotnet publish src/Flowmodoro/Flowmodoro.csproj `
+  -c Release -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true `
+  -p:IncludeNativeLibrariesForSelfExtract=true `
+  -p:EnableCompressionInSingleFile=true `
+  -o publish
 ```
 
----
-
-## Privacy & Local Data
-
-Flowmodoro is **100% offline and local-first**—no accounts, no cloud sync, and no telemetry. All settings and focus history live on your PC inside `%APPDATA%\Flowmodoro\`:
-* `settings.json` — HUD position, opacity, focus-to-break ratio, motivational text, and audio preferences.
-* `data.json` — Break Vault balance, daily focus stats, tasks, habits, and Test Arena history.
+</details>
 
 ---
 

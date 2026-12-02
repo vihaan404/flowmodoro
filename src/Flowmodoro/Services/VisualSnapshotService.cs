@@ -126,6 +126,212 @@ public static class VisualSnapshotService
         return generatedFiles;
     }
 
+    public static List<string> ExecuteReadmeAssets(string[]? args = null)
+    {
+        string targetDir = Path.Combine(Environment.CurrentDirectory, "docs", "assets");
+        if (args != null)
+        {
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (args[i] == "--snapshot-readme" && i + 1 < args.Length && !args[i + 1].StartsWith("-"))
+                {
+                    targetDir = args[i + 1];
+                    break;
+                }
+            }
+        }
+
+        Directory.CreateDirectory(targetDir);
+        var results = new List<string>();
+        string tempStorageDir = Path.Combine(Path.GetTempPath(), "Flowmodoro_ReadmeShowcase_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempStorageDir);
+
+        try
+        {
+            var storage = new StorageService(tempStorageDir);
+            SeedCleanReadmeShowcaseData(storage);
+
+            var engine = new TimerEngine(storage);
+            var notifications = new NotificationService(storage.Settings);
+
+            // 1. Clean Floating HUD — Flow State (38:15, pinned task, Alt+X button)
+            var hud = new HudWindow(engine, storage, notifications, () => { });
+            hud.WindowStartupLocation = WindowStartupLocation.Manual;
+            hud.Left = -32000;
+            hud.Top = -32000;
+            hud.Show();
+            hud.Opacity = 1.0;
+
+            engine.StartFocus();
+            engine.SimulateFocusForTesting(38 * 60 * 1000 + 15 * 1000);
+            hud.ExamDrawers.ExamPromptDrawer.Visibility = Visibility.Collapsed;
+            hud.RefreshSettings();
+            hud.UpdateLayout();
+
+            int hudWidth = (int)Math.Ceiling(Math.Max(460, hud.ActualWidth));
+            int hudFlowHeight = (int)Math.Ceiling(Math.Max(190, hud.ActualHeight));
+            string hudFlowPath = Path.Combine(targetDir, "hud-flow.png");
+            RenderWindowToPng(hud, hudWidth, hudFlowHeight, hudFlowPath);
+            results.Add(hudFlowPath);
+
+            // 2. HUD with Inline Task Drawer Unrolled
+            hud.TaskDrawer.SetOpen(true, animate: false);
+            hud.UpdateLayout();
+            string hudTasksPath = Path.Combine(targetDir, "hud-tasks.png");
+            RenderWindowToPng(hud, hudWidth, (int)Math.Ceiling(hud.ActualHeight), hudTasksPath);
+            results.Add(hudTasksPath);
+            hud.TaskDrawer.SetOpen(false, animate: false);
+
+            // 3. Dashboard Hero (Clean 2-tab Minimal Mode, edge-to-edge framing)
+            engine.Reset();
+            var dashboard = new DashboardWindow(storage, engine, hud);
+            dashboard.WindowStartupLocation = WindowStartupLocation.Manual;
+            dashboard.Left = -32000;
+            dashboard.Top = -32000;
+            dashboard.Width = 1040;
+            dashboard.Height = 920;
+            dashboard.Show();
+            dashboard.RefreshData();
+            dashboard.UpdateLayout();
+
+            string dashHeroPath = Path.Combine(targetDir, "dashboard-hero.png");
+            RenderWindowToPng(dashboard, (int)Math.Ceiling(dashboard.ActualWidth), (int)Math.Ceiling(dashboard.ActualHeight), dashHeroPath);
+            results.Add(dashHeroPath);
+
+            // 4. Settings Chapter 0 — Features & Modules (clean framing through end of Chapter i.)
+            dashboard.Height = 760;
+            dashboard.TabSettings.IsChecked = true;
+            dashboard.SettingsView.ScrollToTop();
+            dashboard.UpdateLayout();
+            string settingsModulesPath = Path.Combine(targetDir, "settings-modules.png");
+            RenderWindowToPng(dashboard, 1040, 760, settingsModulesPath);
+            results.Add(settingsModulesPath);
+
+            // 5. Compact Ghost Pill (perfectly centered)
+            storage.Settings.GhostModeEnabled = true;
+            storage.Settings.IdleOpacity = 1.0;
+            storage.Settings.MicroCommitmentBarEnabled = true;
+            engine.StartFocus();
+            engine.SimulateFocusForTesting(3 * 60 * 1000 + 5 * 1000);
+            var ghostHud = new HudWindow(engine, storage, notifications, () => { });
+            ghostHud.WindowStartupLocation = WindowStartupLocation.Manual;
+            ghostHud.Left = -32000;
+            ghostHud.Top = -32000;
+            ghostHud.Show();
+            ghostHud.ExamDrawers.ExamPromptDrawer.Visibility = Visibility.Collapsed;
+            ghostHud.RefreshSettings();
+            ghostHud.UpdateLayout();
+            string hudGhostPath = Path.Combine(targetDir, "hud-ghost.png");
+            RenderWindowToPng(ghostHud, hudWidth, (int)Math.Ceiling(Math.Max(110, ghostHud.ActualHeight)), hudGhostPath);
+            results.Add(hudGhostPath);
+
+            ghostHud.Close();
+            dashboard.Close();
+            hud.Close();
+        }
+        finally
+        {
+            if (Directory.Exists(tempStorageDir))
+            {
+                try { Directory.Delete(tempStorageDir, true); } catch { }
+            }
+        }
+
+        Console.WriteLine($"Generated {results.Count} README assets in {targetDir}");
+        return results;
+    }
+
+    private static void SeedCleanReadmeShowcaseData(StorageService storage)
+    {
+        DateTime nowLocal = DateTime.Now;
+        DateTime studyDate = StorageService.GetStudyDate(nowLocal);
+        string todayKey = StorageService.GetStudyDateKey(nowLocal);
+
+        storage.Settings.GhostModeEnabled = false;
+        storage.Settings.VaultEnabled = false;
+        storage.Settings.DriftTrackingEnabled = false;
+        storage.Settings.AggressiveDriftAlertEnabled = false;
+        storage.Settings.TestArenaEnabled = false;
+        storage.Settings.StartWithWindows = false;
+        storage.Settings.FirstBloodEnabled = false;
+        storage.Settings.MicroCommitmentBarEnabled = true;
+        storage.Settings.PinTopTaskInFlow = true;
+        storage.Settings.MotivationText = "Stay in flow";
+        storage.SaveSettings();
+
+        // Today's deep work blocks (3 clean sessions totaling 4h 25m + 52m earned rest)
+        storage.Data.DailyStats[todayKey] = new DailyStats
+        {
+            Date = todayKey,
+            FocusMs = (4 * 60 + 25) * 60_000L,
+            BreakMs = 52 * 60_000L,
+            DriftMs = 0,
+            FirstFocusStartLocal = "09:10"
+        };
+        var baseStart = studyDate.AddHours(9).AddMinutes(10).ToUniversalTime();
+        storage.Data.Sessions.Add(new SessionRecord
+        {
+            StudyDateKey = todayKey,
+            Timestamp = baseStart.AddMinutes(95),
+            FocusDurationMs = 95 * 60_000L,
+            BreakDurationMs = 19 * 60_000L,
+            Ratio = 5.0
+        });
+        storage.Data.Sessions.Add(new SessionRecord
+        {
+            StudyDateKey = todayKey,
+            Timestamp = baseStart.AddMinutes(210),
+            FocusDurationMs = 85 * 60_000L,
+            BreakDurationMs = 17 * 60_000L,
+            Ratio = 5.0
+        });
+        storage.Data.Sessions.Add(new SessionRecord
+        {
+            StudyDateKey = todayKey,
+            Timestamp = baseStart.AddMinutes(315),
+            FocusDurationMs = 85 * 60_000L,
+            BreakDurationMs = 16 * 60_000L,
+            Ratio = 5.0
+        });
+
+        // Smooth, realistic 14-day Focus Trajectory
+        int[] dailyMins = { 215, 240, 185, 290, 260, 145, 250, 310, 275, 220, 295, 245, 190, 265 };
+        for (int i = 1; i <= dailyMins.Length; i++)
+        {
+            DateTime pastDate = studyDate.AddDays(-i);
+            long focusMs = dailyMins[i - 1] * 60_000L;
+            string dateKey = pastDate.ToString("yyyy-MM-dd");
+            storage.Data.DailyStats[dateKey] = new DailyStats
+            {
+                Date = dateKey,
+                FocusMs = focusMs,
+                BreakMs = focusMs / 5,
+                DriftMs = 0
+            };
+        }
+
+        // Universal, clean daily tasks (one completed to show tactile strikethrough)
+        var t1 = storage.AddTodo("Review lecture notes & outline key takeaways");
+        storage.ToggleTodo(t1.Id);
+        storage.AddTodo("Write architecture draft & API specs");
+        storage.AddTodo("Finish chapter 4 problem set");
+        storage.AddTodo("Clean up open pull requests");
+
+        // Universal recurring daily habits
+        storage.Data.RecurringTodos.Add(new RecurringTodoTemplate
+        {
+            Text = "Morning deep work block · 60m",
+            IsActive = true
+        });
+        storage.Data.RecurringTodos.Add(new RecurringTodoTemplate
+        {
+            Text = "Read 20 pages without distractions",
+            IsActive = true
+        });
+
+        storage.SaveData();
+    }
+
     public static List<string> GenerateSuite(string targetDir)
     {
         var results = new List<string>();
