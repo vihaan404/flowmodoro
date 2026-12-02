@@ -32,6 +32,7 @@ public partial class DashboardWindow : Window
     {
         InitializeComponent();
         this.Icon = IconHelper.GetWindowIconSource();
+        FitInitialSizeToWorkArea();
 
         _storage = storage;
         _engine = engine;
@@ -108,6 +109,18 @@ public partial class DashboardWindow : Window
     }
 
     // --- WINDOW CHROME CONTROLS ---
+
+    private void FitInitialSizeToWorkArea()
+    {
+        var workArea = SystemParameters.WorkArea;
+        if (workArea.Width <= 0 || workArea.Height <= 0) return;
+
+        double maxInitialWidth = Math.Max(MinWidth, workArea.Width - 40);
+        double maxInitialHeight = Math.Max(MinHeight, workArea.Height - 40);
+
+        if (Width > maxInitialWidth) Width = maxInitialWidth;
+        if (Height > maxInitialHeight) Height = maxInitialHeight;
+    }
 
     private void BtnMinimize_Click(object sender, RoutedEventArgs e)
     {

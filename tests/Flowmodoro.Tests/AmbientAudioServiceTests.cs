@@ -15,6 +15,7 @@ public class MockAudioPlayerBackend : IAudioPlayerBackend
     public TimeSpan Position { get; set; } = TimeSpan.Zero;
     public double Volume { get; set; } = 0.6;
     public event EventHandler? MediaEnded;
+    public event EventHandler<string>? MediaFailed;
 
     public void Open(Uri uri) => OpenedUri = uri;
     public void Play() { IsPlaying = true; IsPaused = false; IsStopped = false; }
@@ -22,6 +23,7 @@ public class MockAudioPlayerBackend : IAudioPlayerBackend
     public void Stop() { IsPlaying = false; IsStopped = true; }
     public void Close() { IsPlaying = false; }
     public void TriggerMediaEnded() => MediaEnded?.Invoke(this, EventArgs.Empty);
+    public void TriggerMediaFailed(string reason = "Decode failed") => MediaFailed?.Invoke(this, reason);
     public void Dispose() => Close();
 }
 
@@ -300,6 +302,65 @@ public class AmbientAudioServiceTests
 
             service.SetCustomTrackPath(null);
             Assert.Null(storage.Settings.AmbientCustomFile);
+        }
+        finally
+        {
+            service.Dispose();
+            try { Directory.Delete(tempDir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void DisablingAmbientAudio_StopsActivePlayback_AndMediaFailedClearsPlayingState()
+    {
+        var (storage, engine, service, mockBackend, _, tempDir) = CreateFixture();
+        try
+        {
+            service.IsEnabled = true;
+            service.Play();
+            Assert.True(service.IsPlaying);
+            Assert.True(mockBackend.IsPlaying);
+
+            // Disabling ambient audio stops playback immediately
+            service.IsEnabled = false;
+            Assert.False(service.IsPlaying);
+            Assert.False(mockBackend.IsPlaying);
+
+            // Decoding failure clears IsPlaying and records readable error
+            service.IsEnabled = true;
+            service.Play();
+            mockBackend.TriggerMediaFailed("Unsupported codec");
+            Assert.False(service.IsPlaying);
+            Assert.Equal("Unsupported codec", service.LastPlaybackError);
+        }
+        finally
+        {
+            service.Dispose();
+            try { Directory.Delete(tempDir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void MissingAmbientAudioFile_DoesNotPlayOrEnableOnFocusStart()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "FlowmodoroNoAmbient_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempDir);
+        var storage = new StorageService(tempDir);
+        storage.Settings.AmbientAutoStartWithFlow = true;
+        var engine = new TimerEngine(storage);
+        var mockBackend = new MockAudioPlayerBackend();
+        var service = new AmbientAudioService(storage, engine, mockBackend);
+        try
+        {
+            Assert.False(service.HasTrackFile);
+            service.Play();
+            Assert.False(service.IsPlaying);
+            Assert.False(mockBackend.IsPlaying);
+
+            engine.StartFocus();
+            Assert.False(service.IsEnabled);
+            Assert.False(service.IsPlaying);
+            Assert.False(mockBackend.IsPlaying);
         }
         finally
         {

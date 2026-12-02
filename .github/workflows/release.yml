@@ -49,7 +49,9 @@ jobs:
       - name: Create portable ZIP archive
         shell: pwsh
         run: |
-          Compress-Archive -Path "release-out/Flowmodoro.exe" -DestinationPath "release-out/Flowmodoro-win-x64.zip" -Force
+          Copy-Item "LICENSE" "release-out/LICENSE" -Force
+          Copy-Item "THIRD_PARTY_NOTICES.md" "release-out/THIRD_PARTY_NOTICES.md" -Force
+          Compress-Archive -Path "release-out/Flowmodoro.exe","release-out/LICENSE","release-out/THIRD_PARTY_NOTICES.md" -DestinationPath "release-out/Flowmodoro-win-x64.zip" -Force
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -58,10 +60,10 @@ jobs:
           name: Flowmodoro ${{ inputs.tag || github.ref_name }}
           generate_release_notes: true
           body: |
-            ## How to Run (Windows 10 / 11)
+            ## How to Run (64-bit Windows 10 / 11)
 
-            1. Download **`Flowmodoro.exe`** below (no .NET installation or setup wizard required).
-            2. Move it to a folder you want to keep it in (e.g. Desktop or `Documents\Flowmodoro`), then double-click **`Flowmodoro.exe`**.
+            1. Download **`Flowmodoro.exe`** below (or extract **`Flowmodoro-win-x64.zip`**) — no `.NET` installation or setup wizard required.
+            2. Move **`Flowmodoro.exe`** to a permanent folder (e.g. Desktop or `Documents\Flowmodoro`), then double-click it.
             3. If Windows SmartScreen says *"Windows protected your PC"* (normal for unsigned open-source apps), click **More info** → **Run anyway**.
           files: |
             release-out/Flowmodoro.exe

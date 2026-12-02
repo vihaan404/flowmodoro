@@ -813,7 +813,8 @@
                                             </Style.Triggers>
                                         </Style>
                                     </Border.Style>
-                                    <TextBlock Text="Alt+X"
+                                    <TextBlock x:Name="TxtBtnMainHotkeyHint"
+                                               Text="Alt+X"
                                                FontFamily="{StaticResource FontMono}"
                                                FontSize="9"
                                                FontWeight="SemiBold"

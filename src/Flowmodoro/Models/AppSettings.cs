@@ -23,7 +23,13 @@ public class AppSettings
     public bool GhostModeEnabled { get; set; } = true;
     public double FocusToBreakRatio { get; set; } = 5.0; // 5:1 means focus / 5 = break
     public bool PlaySound { get; set; } = true;
-    public bool ShowToast { get; set; } = true;
+    public bool ShowToast { get; set; } = false;
+
+    // Global Keyboard Shortcuts (customizable in Settings)
+    public string HotkeyMain { get; set; } = "Alt+X";
+    public string HotkeyPause { get; set; } = "Ctrl+Alt+P";
+    public string HotkeyToggleTasks { get; set; } = "Ctrl+Alt+T";
+    public string HotkeyCompleteTopTask { get; set; } = "Ctrl+Alt+D";
     public double? WindowLeft { get; set; } = null;
     public double? WindowTop { get; set; } = null;
     public double? WindowCenterX { get; set; } = null;

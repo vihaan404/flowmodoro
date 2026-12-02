@@ -66,7 +66,9 @@ public partial class HudExamDrawers : System.Windows.Controls.UserControl
         if (!_connected) return;
 
         _queue.Clear();
-        if (!string.IsNullOrEmpty(_storage.Data.ActiveScheduledTestId) || HasPendingDebrief)
+        if (!_storage.Settings.TestArenaEnabled ||
+            !string.IsNullOrEmpty(_storage.Data.ActiveScheduledTestId) ||
+            HasPendingDebrief)
         {
             ExamPromptDrawer.Visibility = Visibility.Collapsed;
             return;

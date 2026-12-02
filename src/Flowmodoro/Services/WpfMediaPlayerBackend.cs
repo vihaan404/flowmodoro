@@ -15,9 +15,12 @@ public class WpfMediaPlayerBackend : IAudioPlayerBackend
         remove => _player.MediaEnded -= value;
     }
 
+    public event EventHandler<string>? MediaFailed;
+
     public WpfMediaPlayerBackend()
     {
         _player.MediaOpened += (s, e) => ApplyVolume();
+        _player.MediaFailed += (s, e) => MediaFailed?.Invoke(this, e.ErrorException?.Message ?? "Unable to decode audio file");
     }
 
     public TimeSpan Position

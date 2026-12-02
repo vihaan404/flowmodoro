@@ -191,11 +191,11 @@
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="‘First Blood’ morning ignition" FontSize="14.5" FontWeight="Medium" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
-                                    <Border Background="{StaticResource OchreSoftBrush}" CornerRadius="9" Padding="7,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <Border x:Name="BadgeFirstBloodVault" Background="{StaticResource OchreSoftBrush}" CornerRadius="9" Padding="7,2" Margin="8,0,0,0" VerticalAlignment="Center">
                                         <TextBlock Text="+1H VAULT (&lt;10 AM)" FontFamily="{StaticResource FontMono}" FontSize="9.5" FontWeight="Medium" Foreground="{StaticResource OchreBrush}"/>
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Text="Strictly 1x/day: complete your first 15m of Flow before 10:00 AM to bank +1h into Vault" FontSize="12.5" Foreground="{StaticResource Ink3Brush}" Margin="0,2,0,0"/>
+                                <TextBlock x:Name="TxtFirstBloodSubtitle" Text="Keep the HUD visible each morning until you finish your first 15m of Flow" FontSize="12.5" Foreground="{StaticResource Ink3Brush}" Margin="0,2,0,0"/>
                             </StackPanel>
                             <CheckBox x:Name="ChkFirstBlood" Grid.Column="2" Style="{StaticResource WashiToggleSwitchStyle}" Checked="SettingChanged" Unchecked="SettingChanged"/>
                         </Grid>
@@ -382,52 +382,55 @@
                             <CheckBox x:Name="ChkPinTopTask" Grid.Column="2" Style="{StaticResource WashiToggleSwitchStyle}" Checked="SettingChanged" Unchecked="SettingChanged"/>
                         </Grid>
 
-                        <!-- Global Hotkeys Dashed Card -->
+                        <!-- Global Hotkeys Dashed Card (Interactive Click-to-Rebind) -->
                         <Border Padding="20,16" Margin="0,0,0,22">
                             <Grid>
                                 <Rectangle Stroke="{StaticResource RuleBrush}" StrokeThickness="1" StrokeDashArray="4,3" RadiusX="16" RadiusY="16" Margin="-20,-16" IsHitTestVisible="False"/>
                                 <StackPanel>
-                                    <TextBlock Text="GLOBAL HOTKEYS" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink3Brush}" Margin="0,0,0,10"/>
+                                    <Grid Margin="0,0,0,10">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="GLOBAL HOTKEYS" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink3Brush}"/>
+                                            <TextBlock Text="Click any shortcut to rebind · requires a modifier (Ctrl, Alt, Shift, or Win)" FontSize="11.5" Foreground="{StaticResource Ink3Brush}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <Button x:Name="BtnResetHotkeys"
+                                                Content="Reset defaults"
+                                                Style="{StaticResource ActionButtonStyle}"
+                                                Padding="10,4"
+                                                FontSize="11"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Click="BtnResetHotkeys_Click"/>
+                                    </Grid>
 
                                     <Grid Margin="0,0,0,8">
-                                        <TextBlock Text="Flow / Break / Bank" FontSize="13" Foreground="{StaticResource Ink2Brush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Flow / Break" FontSize="13" Foreground="{StaticResource Ink2Brush}" VerticalAlignment="Center"/>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KbdBorderStyle}"><TextBlock Text="Alt" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink2Brush}"/></Border>
-                                            <TextBlock Text="+" FontSize="10" Foreground="{StaticResource Ink3Brush}" Margin="4,0" VerticalAlignment="Center"/>
-                                            <Border Style="{StaticResource KbdBorderStyle}"><TextBlock Text="X" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink2Brush}"/></Border>
+                                            <TextBlock x:Name="TxtHotkeyMainConflict" Text="In use by another app" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource SealBrush}" VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed"/>
+                                            <Button x:Name="BtnHotkeyMain" Tag="Main" Content="Alt+X" Style="{StaticResource ActionButtonStyle}" FontFamily="{StaticResource FontMono}" FontSize="11" Padding="12,4" Click="BtnHotkey_Click" PreviewKeyDown="BtnHotkey_PreviewKeyDown" LostFocus="BtnHotkey_LostFocus"/>
                                         </StackPanel>
                                     </Grid>
 
                                     <Grid Margin="0,0,0,8">
                                         <TextBlock Text="Pause / Resume Flow" FontSize="13" Foreground="{StaticResource Ink2Brush}" VerticalAlignment="Center"/>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KbdBorderStyle}"><TextBlock Text="Ctrl" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink2Brush}"/></Border>
-                                            <TextBlock Text="+" FontSize="10" Foreground="{StaticResource Ink3Brush}" Margin="4,0" VerticalAlignment="Center"/>
-                                            <Border Style="{StaticResource KbdBorderStyle}"><TextBlock Text="Alt" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink2Brush}"/></Border>
-                                            <TextBlock Text="+" FontSize="10" Foreground="{StaticResource Ink3Brush}" Margin="4,0" VerticalAlignment="Center"/>
-                                            <Border Style="{StaticResource KbdBorderStyle}"><TextBlock Text="P" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink2Brush}"/></Border>
+                                            <TextBlock x:Name="TxtHotkeyPauseConflict" Text="In use by another app" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource SealBrush}" VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed"/>
+                                            <Button x:Name="BtnHotkeyPause" Tag="Pause" Content="Ctrl+Alt+P" Style="{StaticResource ActionButtonStyle}" FontFamily="{StaticResource FontMono}" FontSize="11" Padding="12,4" Click="BtnHotkey_Click" PreviewKeyDown="BtnHotkey_PreviewKeyDown" LostFocus="BtnHotkey_LostFocus"/>
                                         </StackPanel>
                                     </Grid>
 
                                     <Grid Margin="0,0,0,8">
                                         <TextBlock Text="Toggle tasks" FontSize="13" Foreground="{StaticResource Ink2Brush}" VerticalAlignment="Center"/>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KbdBorderStyle}"><TextBlock Text="Ctrl" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink2Brush}"/></Border>
-                                            <TextBlock Text="+" FontSize="10" Foreground="{StaticResource Ink3Brush}" Margin="4,0" VerticalAlignment="Center"/>
-                                            <Border Style="{StaticResource KbdBorderStyle}"><TextBlock Text="Alt" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink2Brush}"/></Border>
-                                            <TextBlock Text="+" FontSize="10" Foreground="{StaticResource Ink3Brush}" Margin="4,0" VerticalAlignment="Center"/>
-                                            <Border Style="{StaticResource KbdBorderStyle}"><TextBlock Text="T" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink2Brush}"/></Border>
+                                            <TextBlock x:Name="TxtHotkeyTasksConflict" Text="In use by another app" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource SealBrush}" VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed"/>
+                                            <Button x:Name="BtnHotkeyTasks" Tag="Tasks" Content="Ctrl+Alt+T" Style="{StaticResource ActionButtonStyle}" FontFamily="{StaticResource FontMono}" FontSize="11" Padding="12,4" Click="BtnHotkey_Click" PreviewKeyDown="BtnHotkey_PreviewKeyDown" LostFocus="BtnHotkey_LostFocus"/>
                                         </StackPanel>
                                     </Grid>
 
                                     <Grid>
                                         <TextBlock Text="Complete #1 task" FontSize="13" Foreground="{StaticResource Ink2Brush}" VerticalAlignment="Center"/>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KbdBorderStyle}"><TextBlock Text="Ctrl" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink2Brush}"/></Border>
-                                            <TextBlock Text="+" FontSize="10" Foreground="{StaticResource Ink3Brush}" Margin="4,0" VerticalAlignment="Center"/>
-                                            <Border Style="{StaticResource KbdBorderStyle}"><TextBlock Text="Alt" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink2Brush}"/></Border>
-                                            <TextBlock Text="+" FontSize="10" Foreground="{StaticResource Ink3Brush}" Margin="4,0" VerticalAlignment="Center"/>
-                                            <Border Style="{StaticResource KbdBorderStyle}"><TextBlock Text="D" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource Ink2Brush}"/></Border>
+                                            <TextBlock x:Name="TxtHotkeyCompleteConflict" Text="In use by another app" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource SealBrush}" VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed"/>
+                                            <Button x:Name="BtnHotkeyCompleteTop" Tag="CompleteTop" Content="Ctrl+Alt+D" Style="{StaticResource ActionButtonStyle}" FontFamily="{StaticResource FontMono}" FontSize="11" Padding="12,4" Click="BtnHotkey_Click" PreviewKeyDown="BtnHotkey_PreviewKeyDown" LostFocus="BtnHotkey_LostFocus"/>
                                         </StackPanel>
                                     </Grid>
                                 </StackPanel>
@@ -675,25 +678,6 @@
                             </Grid>
                         </StackPanel>
                     </Border>
-
-                    <!-- Row: Windows native desktop notifications -->
-                    <Grid Margin="0,0,0,18">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <Border Width="40" Height="40" CornerRadius="12" Background="{StaticResource Paper2Brush}" BorderBrush="{StaticResource RuleBrush}" BorderThickness="1" Margin="0,0,16,0" VerticalAlignment="Center">
-                            <Viewbox Width="18" Height="18">
-                                <Path Data="{StaticResource GeomPin}" Stroke="{StaticResource Ink2Brush}" StrokeThickness="1.25" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                            </Viewbox>
-                        </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="Desktop toast notifications" FontSize="14.5" FontWeight="Medium" Foreground="{StaticResource InkBrush}"/>
-                            <TextBlock Text="Show Windows native notification when break ends or session finishes" FontSize="12.5" Foreground="{StaticResource Ink3Brush}" Margin="0,2,0,0"/>
-                        </StackPanel>
-                        <CheckBox x:Name="ChkShowToast" Grid.Column="2" Style="{StaticResource WashiToggleSwitchStyle}" Checked="SettingChanged" Unchecked="SettingChanged"/>
-                    </Grid>
 
                     <!-- Quick Maintenance Actions -->
                     <StackPanel Orientation="Horizontal" Margin="0,4,0,0">

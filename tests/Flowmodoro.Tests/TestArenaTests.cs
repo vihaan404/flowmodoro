@@ -19,6 +19,7 @@ public class TestArenaTests : IDisposable
         _testDir = Path.Combine(Path.GetTempPath(), "Flowmodoro_TestArena_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_testDir);
         _storage = new StorageService(_testDir);
+        _storage.Settings.TestArenaEnabled = true;
         _engine = new TimerEngine(_storage);
     }
 

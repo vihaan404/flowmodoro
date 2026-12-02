@@ -14,7 +14,7 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-2F6B5A?style=flat-square" alt="Windows 10 / 11" />
+  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011_(64--bit)-2F6B5A?style=flat-square" alt="Windows 10 / 11 (64-bit)" />
   <img src="https://img.shields.io/badge/Runtime-Standalone_.exe_(No_.NET_Needed)-5F7348?style=flat-square" alt="Standalone exe" />
   <img src="https://img.shields.io/badge/Privacy-100%25_Offline-C08A26?style=flat-square" alt="100% Offline" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-8A8173?style=flat-square" alt="MIT License" /></a>
@@ -61,10 +61,10 @@ Traditional 25-minute timers interrupt you right when you finally hit deep focus
 
 ## Get Started in 15 Seconds
 
-No installer wizard and no `.NET` download required:
+Built for **64-bit Windows 10 & Windows 11** (`x64`) — no installer wizard and no `.NET` download required:
 
-1. Open the [**Latest Release**](https://github.com/vihaan404/flowmodoro/releases/latest) page and download **`Flowmodoro.exe`**.
-2. Move it to a folder where you want to keep it (like `Desktop` or `Documents\Flowmodoro`) and double-click **`Flowmodoro.exe`**.
+1. Open the [**Latest Release**](https://github.com/vihaan404/flowmodoro/releases/latest) page and download **`Flowmodoro.exe`** (or extract **`Flowmodoro-win-x64.zip`**).
+2. Move **`Flowmodoro.exe`** to a permanent folder where you want to keep it (like `Desktop` or `Documents\Flowmodoro`) and double-click it.
 3. Hover over the floating timer—or press **`Alt + X`** from any app—to start your first Flow session. Right-click the timer anytime to open the Dashboard & Settings.
 
 > [!NOTE]
@@ -126,9 +126,9 @@ Whenever you want stricter accountability or extra workflows, open **Settings �
 
 ## Keyboard Shortcuts
 
-All shortcuts work globally from anywhere on Windows:
+All shortcuts work globally from anywhere on Windows and can be **rebound anytime in Settings → Chapter ii (`Global Hotkeys`)** (with automatic conflict detection if another app already uses a shortcut):
 
-| Shortcut | Action |
+| Default Shortcut | Action |
 | :--- | :--- |
 | **`Alt + X`** | Start Flow / Take Break / End Break (or Bank to Vault) |
 | **`Ctrl + Alt + P`** | Pause / Resume an active Flow session |
@@ -139,10 +139,10 @@ All shortcuts work globally from anywhere on Windows:
 
 ## Privacy & Crash-Safe Storage
 
-Flowmodoro is **100% offline and local-first**. Putting your PC to sleep or closing the app automatically settles active focus and break sessions so your tracked time is never lost.
+Flowmodoro is **100% offline and local-first** with zero Windows Notification Center popups. Putting your PC to sleep or closing the app automatically settles active focus sessions (60 seconds or longer), and active sessions write crash-recovery checkpoints every 30 seconds after the first minute.
 
 All data lives as readable JSON in `%APPDATA%\Flowmodoro\` with atomic writes, rolling `.bak` backups, and automatic crash recovery:
-* `settings.json` — HUD anchor position, Ghost Mode opacity, Flow ratio, enabled modules, and audio preferences.
+* `settings.json` — HUD anchor position, Ghost Mode opacity, Flow ratio, custom hotkeys, enabled modules, and audio preferences.
 * `data.json` — Daily focus history, tasks, recurring habits, and optional Vault / Test Arena records.
 
 ---
@@ -183,4 +183,4 @@ dotnet publish src/Flowmodoro/Flowmodoro.csproj `
 
 ## License
 
-Distributed under the **MIT License**. See [LICENSE](LICENSE) for details.
+Distributed under the **MIT License**. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for bundled open-source font notices.

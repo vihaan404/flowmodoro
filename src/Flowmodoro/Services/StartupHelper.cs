@@ -15,7 +15,10 @@ public static class StartupHelper
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunRegistryPath, writable: false);
             var val = key?.GetValue(AppRegistryName) as string;
-            return !string.IsNullOrWhiteSpace(val);
+            if (string.IsNullOrWhiteSpace(val)) return false;
+
+            string unquoted = val.Trim().Trim('"');
+            return !string.IsNullOrWhiteSpace(unquoted) && File.Exists(unquoted);
         }
         catch
         {

@@ -1,12 +1,15 @@
 using System;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Flowmodoro.Models;
 using Flowmodoro.Services;
 using UserControl = System.Windows.Controls.UserControl;
 using TextBox = System.Windows.Controls.TextBox;
 using Button = System.Windows.Controls.Button;
 using MessageBox = System.Windows.MessageBox;
+using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 
 namespace Flowmodoro.Views.Tabs;
 
@@ -20,6 +23,7 @@ public partial class SettingsTabView : UserControl
     private Action? _onDataChanged;
     private Action? _onModulesChanged;
     private bool _isInitializing;
+    private Button? _recordingHotkeyButton;
 
     public ScrollViewer ScrollViewer => SettingsScrollViewer;
 
@@ -44,6 +48,11 @@ public partial class SettingsTabView : UserControl
         _onDataChanged = onDataChanged;
         _onModulesChanged = onModulesChanged;
         _requestSettingsSave = requestSettingsSave ?? storage.SaveSettings;
+
+        if (_ambientAudio != null)
+        {
+            _ambientAudio.StatusChanged += () => Dispatcher.InvokeAsync(SyncAmbientUiState);
+        }
 
         LoadSettingsUi();
     }
@@ -122,7 +131,9 @@ public partial class SettingsTabView : UserControl
         BtnBrowseOvertimeSound.IsEnabled = s.OvertimeSound == SoundHelper.CustomSoundOption;
 
         ChkPlaySound.IsChecked = s.PlaySound;
-        ChkShowToast.IsChecked = s.ShowToast;
+
+        // Global Hotkeys
+        SyncHotkeyUiState();
 
         // Ambient Focus Soundscape
         ChkAmbientEnabled.IsChecked = s.AmbientSoundEnabled;
@@ -132,20 +143,129 @@ public partial class SettingsTabView : UserControl
         SyncAmbientUiState();
     }
 
+    public void SyncHotkeyUiState()
+    {
+        if (_storage == null) return;
+        var s = _storage.Settings;
+
+        if (BtnHotkeyMain != null && _recordingHotkeyButton != BtnHotkeyMain)
+            BtnHotkeyMain.Content = string.IsNullOrWhiteSpace(s.HotkeyMain) ? "Alt+X" : s.HotkeyMain;
+        if (BtnHotkeyPause != null && _recordingHotkeyButton != BtnHotkeyPause)
+            BtnHotkeyPause.Content = string.IsNullOrWhiteSpace(s.HotkeyPause) ? "Ctrl+Alt+P" : s.HotkeyPause;
+        if (BtnHotkeyTasks != null && _recordingHotkeyButton != BtnHotkeyTasks)
+            BtnHotkeyTasks.Content = string.IsNullOrWhiteSpace(s.HotkeyToggleTasks) ? "Ctrl+Alt+T" : s.HotkeyToggleTasks;
+        if (BtnHotkeyCompleteTop != null && _recordingHotkeyButton != BtnHotkeyCompleteTop)
+            BtnHotkeyCompleteTop.Content = string.IsNullOrWhiteSpace(s.HotkeyCompleteTopTask) ? "Ctrl+Alt+D" : s.HotkeyCompleteTopTask;
+
+        if (_hudWindow != null)
+        {
+            if (TxtHotkeyMainConflict != null)
+                TxtHotkeyMainConflict.Visibility = _hudWindow.IsMainHotkeyRegistered ? Visibility.Collapsed : Visibility.Visible;
+            if (TxtHotkeyPauseConflict != null)
+                TxtHotkeyPauseConflict.Visibility = _hudWindow.IsPauseHotkeyRegistered ? Visibility.Collapsed : Visibility.Visible;
+            if (TxtHotkeyTasksConflict != null)
+                TxtHotkeyTasksConflict.Visibility = _hudWindow.IsTodosHotkeyRegistered ? Visibility.Collapsed : Visibility.Visible;
+            if (TxtHotkeyCompleteConflict != null)
+                TxtHotkeyCompleteConflict.Visibility = _hudWindow.IsCompleteTopHotkeyRegistered ? Visibility.Collapsed : Visibility.Visible;
+        }
+    }
+
+    private void BtnHotkey_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button btn) return;
+
+        if (_recordingHotkeyButton != null && _recordingHotkeyButton != btn)
+        {
+            _recordingHotkeyButton = null;
+            SyncHotkeyUiState();
+        }
+
+        _recordingHotkeyButton = btn;
+        btn.Content = "Press keys… (Esc)";
+        btn.Focus();
+    }
+
+    private void BtnHotkey_LostFocus(object sender, RoutedEventArgs e)
+    {
+        if (_recordingHotkeyButton != null && ReferenceEquals(sender, _recordingHotkeyButton))
+        {
+            _recordingHotkeyButton = null;
+            SyncHotkeyUiState();
+        }
+    }
+
+    private void BtnHotkey_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (_storage == null || _recordingHotkeyButton == null || !ReferenceEquals(sender, _recordingHotkeyButton))
+            return;
+
+        e.Handled = true;
+        Key key = e.Key == Key.System ? e.SystemKey : e.Key;
+
+        if (key == Key.Escape)
+        {
+            _recordingHotkeyButton = null;
+            SyncHotkeyUiState();
+            return;
+        }
+
+        if (HotkeyParser.IsModifierKey(key))
+            return;
+
+        ModifierKeys mods = Keyboard.Modifiers;
+        if (!HotkeyParser.TryBuildFromKeyInput(mods, key, out var parsed))
+        {
+            _recordingHotkeyButton.Content = "Add Ctrl/Alt/Shift + key";
+            return;
+        }
+
+        string tag = _recordingHotkeyButton.Tag as string ?? "";
+        switch (tag)
+        {
+            case "Main": _storage.Settings.HotkeyMain = parsed.Normalized; break;
+            case "Pause": _storage.Settings.HotkeyPause = parsed.Normalized; break;
+            case "Tasks": _storage.Settings.HotkeyToggleTasks = parsed.Normalized; break;
+            case "CompleteTop": _storage.Settings.HotkeyCompleteTopTask = parsed.Normalized; break;
+        }
+
+        _recordingHotkeyButton = null;
+        _storage.SaveSettings();
+        _hudWindow?.RefreshSettings();
+        SyncHotkeyUiState();
+    }
+
+    private void BtnResetHotkeys_Click(object sender, RoutedEventArgs e)
+    {
+        if (_storage == null) return;
+        _recordingHotkeyButton = null;
+        _storage.Settings.HotkeyMain = "Alt+X";
+        _storage.Settings.HotkeyPause = "Ctrl+Alt+P";
+        _storage.Settings.HotkeyToggleTasks = "Ctrl+Alt+T";
+        _storage.Settings.HotkeyCompleteTopTask = "Ctrl+Alt+D";
+        _storage.SaveSettings();
+        _hudWindow?.RefreshSettings();
+        SyncHotkeyUiState();
+    }
+
     public void SyncAmbientUiState()
     {
         if (TxtAmbientTrackTitle == null || TxtAmbientTrackPath == null || BtnTestAmbient == null) return;
         if (_ambientAudio != null)
         {
             bool hasCustom = !string.IsNullOrWhiteSpace(_storage?.Settings.AmbientCustomFile);
-            if (_ambientAudio.HasTrackFile && !string.IsNullOrWhiteSpace(_ambientAudio.TrackPath))
+            if (!string.IsNullOrWhiteSpace(_ambientAudio.LastPlaybackError))
+            {
+                TxtAmbientTrackTitle.Text = "TRACK: Could not play this audio file";
+                TxtAmbientTrackPath.Text = _ambientAudio.LastPlaybackError;
+            }
+            else if (_ambientAudio.HasTrackFile && !string.IsNullOrWhiteSpace(_ambientAudio.TrackPath))
             {
                 TxtAmbientTrackTitle.Text = $"TRACK: {System.IO.Path.GetFileName(_ambientAudio.TrackPath)} · Ready";
                 TxtAmbientTrackPath.Text = _ambientAudio.TrackPath;
             }
             else
             {
-                TxtAmbientTrackTitle.Text = "TRACK: No ambient audio file selected";
+                TxtAmbientTrackTitle.Text = "TRACK: No ambient audio file selected (optional)";
                 TxtAmbientTrackPath.Text = "Click Browse… to choose any .mp3, .wav, or .m4a file on your PC";
             }
 
@@ -165,6 +285,15 @@ public partial class SettingsTabView : UserControl
         {
             PanelAggressiveDriftOption.IsEnabled = s.DriftTrackingEnabled;
             PanelAggressiveDriftOption.Opacity = s.DriftTrackingEnabled ? 1.0 : 0.48;
+        }
+
+        if (BadgeFirstBloodVault != null)
+            BadgeFirstBloodVault.Visibility = s.VaultEnabled ? Visibility.Visible : Visibility.Collapsed;
+        if (TxtFirstBloodSubtitle != null)
+        {
+            TxtFirstBloodSubtitle.Text = s.VaultEnabled
+                ? "Strictly 1x/day: complete your first 15m of Flow before 10:00 AM to bank +1h into Vault"
+                : "Keep the HUD visible each morning until you finish your first 15m of Flow";
         }
 
         if (BtnDepositVault != null)
@@ -204,8 +333,17 @@ public partial class SettingsTabView : UserControl
         bool startWithWindows = ChkStartWithWindows.IsChecked ?? false;
         if (_storage.Settings.StartWithWindows != startWithWindows)
         {
-            _storage.Settings.StartWithWindows = startWithWindows;
-            StartupHelper.SetStartup(startWithWindows);
+            bool applied = StartupHelper.SetStartup(startWithWindows);
+            if (applied)
+            {
+                _storage.Settings.StartWithWindows = startWithWindows;
+            }
+            else
+            {
+                _isInitializing = true;
+                try { ChkStartWithWindows.IsChecked = _storage.Settings.StartWithWindows; }
+                finally { _isInitializing = false; }
+            }
         }
 
         _storage.Settings.VaultEnabled = ChkVaultEnabled.IsChecked ?? false;
@@ -223,13 +361,22 @@ public partial class SettingsTabView : UserControl
         _storage.Settings.IsLocked = ChkLockPosition.IsChecked ?? false;
         _storage.Settings.PinTopTaskInFlow = ChkPinTopTask.IsChecked ?? true;
         _storage.Settings.PlaySound = ChkPlaySound.IsChecked ?? true;
-        _storage.Settings.ShowToast = ChkShowToast.IsChecked ?? true;
-        _storage.Settings.AmbientSoundEnabled = ChkAmbientEnabled.IsChecked ?? false;
+
+        bool ambientEnabled = ChkAmbientEnabled.IsChecked ?? false;
+        if (_ambientAudio != null)
+        {
+            _ambientAudio.IsEnabled = ambientEnabled;
+        }
+        else
+        {
+            _storage.Settings.AmbientSoundEnabled = ambientEnabled;
+        }
         _storage.Settings.AmbientAutoStartWithFlow = ChkAmbientAutoStart.IsChecked ?? false;
 
         _storage.SaveSettings();
         _onModulesChanged?.Invoke();
         _hudWindow?.RefreshSettings();
+        SyncAmbientUiState();
     }
 
     private void SliderAmbientVolume_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -304,7 +451,7 @@ public partial class SettingsTabView : UserControl
         else if (RadioRatio3.IsChecked == true) _storage.Settings.FocusToBreakRatio = 3.0;
         else if (RadioRatioCustom.IsChecked == true)
         {
-            if (double.TryParse(TxtCustomRatio.Text, out double custom) && custom > 0)
+            if (TryParseValidRatio(TxtCustomRatio.Text, out double custom))
             {
                 _storage.Settings.FocusToBreakRatio = custom;
             }
@@ -317,12 +464,25 @@ public partial class SettingsTabView : UserControl
     private void TxtCustomRatio_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (_isInitializing || _storage == null || RadioRatioCustom.IsChecked != true) return;
-        if (double.TryParse(TxtCustomRatio.Text, out double custom) && custom > 0)
+        if (TryParseValidRatio(TxtCustomRatio.Text, out double custom))
         {
             _storage.Settings.FocusToBreakRatio = custom;
             _requestSettingsSave?.Invoke();
             _hudWindow?.RefreshSettings();
         }
+    }
+
+    private static bool TryParseValidRatio(string? raw, out double ratio)
+    {
+        ratio = 0;
+        if (string.IsNullOrWhiteSpace(raw)) return false;
+        if (!double.TryParse(raw.Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double parsed))
+            return false;
+        if (!double.IsFinite(parsed) || parsed < 1.0 || parsed > 20.0)
+            return false;
+
+        ratio = parsed;
+        return true;
     }
 
     private void BtnResetPosition_Click(object sender, RoutedEventArgs e)

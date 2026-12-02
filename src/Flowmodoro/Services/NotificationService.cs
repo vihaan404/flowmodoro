@@ -22,10 +22,7 @@ public class NotificationService
 
     public void Notify(string title, string message)
     {
-        if (_settings.ShowToast && _notifyIcon != null)
-        {
-            _notifyIcon.ShowBalloonTip(3000, title, message, ToolTipIcon.Info);
-        }
+        // Windows Notification Center / balloon popups are intentionally disabled to avoid distraction.
     }
 
     public void PlayFocusStart()

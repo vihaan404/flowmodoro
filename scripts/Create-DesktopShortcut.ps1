@@ -3,8 +3,12 @@ $desktopPath = [Environment]::GetFolderPath([Environment+SpecialFolder]::Desktop
 $shortcutPath = Join-Path $desktopPath "Flowmodoro.lnk"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $liveExe = Join-Path $env:LOCALAPPDATA "Flowmodoro\live\Flowmodoro.exe"
-$fallbackExe = Join-Path $repoRoot "publish\Flowmodoro.exe"
-$targetExe = if (Test-Path $liveExe) { $liveExe } else { $fallbackExe }
+$fallbackExe = Join-Path $repoRoot "dist\release\Flowmodoro.exe"
+$targetExe = if (Test-Path $liveExe) { $liveExe } elseif (Test-Path $fallbackExe) { $fallbackExe } else { $null }
+if (-not $targetExe) {
+    Write-Error "Flowmodoro.exe not found in $liveExe or $fallbackExe. Run .\scripts\Deploy.ps1 or .\scripts\Build.ps1 first."
+    exit 1
+}
 $workingDir = Split-Path $targetExe
 
 $shortcut = $wshShell.CreateShortcut($shortcutPath)

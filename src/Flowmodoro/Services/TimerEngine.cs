@@ -717,6 +717,7 @@ public class TimerEngine
 
     public bool StartExamAttempt(string testId)
     {
+        if (!_storage.Settings.TestArenaEnabled) return false;
         var test = _storage.GetScheduledTests().Find(t => t.Id == testId);
         if (test == null) return false;
 

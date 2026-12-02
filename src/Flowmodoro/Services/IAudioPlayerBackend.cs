@@ -12,4 +12,5 @@ public interface IAudioPlayerBackend : IDisposable
     TimeSpan Position { get; set; }
     double Volume { get; set; }
     event EventHandler? MediaEnded;
+    event EventHandler<string>? MediaFailed;
 }

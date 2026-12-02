@@ -28,10 +28,21 @@ public class AmbientAudioService : IDisposable
             {
                 _storage.Settings.AmbientSoundEnabled = value;
                 _storage.SaveSettings();
+                if (!value && IsPlaying)
+                {
+                    Stop();
+                    return;
+                }
                 StatusChanged?.Invoke();
+            }
+            else if (!value && IsPlaying)
+            {
+                Stop();
             }
         }
     }
+
+    public string? LastPlaybackError { get; private set; }
 
     public double Volume
     {
@@ -83,6 +94,7 @@ public class AmbientAudioService : IDisposable
         }
 
         _backend.MediaEnded += OnMediaEnded;
+        _backend.MediaFailed += OnMediaFailed;
         _backend.Volume = Volume;
 
         ResolveTrackPath();
@@ -144,6 +156,7 @@ public class AmbientAudioService : IDisposable
         _storage.Settings.AmbientCustomFile = string.IsNullOrWhiteSpace(customPath) ? null : customPath.Trim();
         _storage.SaveSettings();
         _isLoaded = false;
+        LastPlaybackError = null;
         ResolveTrackPath();
         StatusChanged?.Invoke();
 
@@ -203,8 +216,14 @@ public class AmbientAudioService : IDisposable
 
     public void Play()
     {
-        if (!HasTrackFile) return;
+        if (!HasTrackFile)
+        {
+            IsPlaying = false;
+            StatusChanged?.Invoke();
+            return;
+        }
 
+        LastPlaybackError = null;
         EnsureTrackLoaded();
         try
         {
@@ -212,7 +231,11 @@ public class AmbientAudioService : IDisposable
             _backend.Play();
             IsPlaying = true;
         }
-        catch { }
+        catch (Exception ex)
+        {
+            IsPlaying = false;
+            LastPlaybackError = ex.Message;
+        }
 
         StatusChanged?.Invoke();
     }
@@ -249,12 +272,12 @@ public class AmbientAudioService : IDisposable
         }
         catch { }
 
-        if (_storage.Settings.AmbientAutoStartWithFlow && !IsEnabled)
+        if (_storage.Settings.AmbientAutoStartWithFlow && HasTrackFile && !IsEnabled)
         {
             IsEnabled = true;
         }
 
-        if (IsEnabled)
+        if (IsEnabled && HasTrackFile)
         {
             Play();
         }
@@ -286,6 +309,15 @@ public class AmbientAudioService : IDisposable
         }
         catch { }
 
+        StatusChanged?.Invoke();
+    }
+
+    private void OnMediaFailed(object? sender, string errorMessage)
+    {
+        if (_isDisposed) return;
+        IsPlaying = false;
+        _isLoaded = false;
+        LastPlaybackError = string.IsNullOrWhiteSpace(errorMessage) ? "Unsupported audio format" : errorMessage;
         StatusChanged?.Invoke();
     }
 
@@ -351,6 +383,7 @@ public class AmbientAudioService : IDisposable
             _engine.FocusStarted -= OnEngineFocusStarted;
             _engine.StateChanged -= OnEngineStateChanged;
             _backend.MediaEnded -= OnMediaEnded;
+            _backend.MediaFailed -= OnMediaFailed;
 
             if (_ownsBackend)
             {

@@ -768,6 +768,52 @@ public partial class HudWindow : Window
 
 
 
+    public bool IsMainHotkeyRegistered { get; private set; } = true;
+    public bool IsPauseHotkeyRegistered { get; private set; } = true;
+    public bool IsTodosHotkeyRegistered { get; private set; } = true;
+    public bool IsCompleteTopHotkeyRegistered { get; private set; } = true;
+
+    public void RegisterConfiguredHotkeys()
+    {
+        if (_windowHandle == IntPtr.Zero) return;
+
+        try
+        {
+            UnregisterHotKey(_windowHandle, HOTKEY_ID_MAIN);
+            UnregisterHotKey(_windowHandle, HOTKEY_ID_TODOS);
+            UnregisterHotKey(_windowHandle, HOTKEY_ID_COMPLETE_TOP);
+            UnregisterHotKey(_windowHandle, HOTKEY_ID_PAUSE);
+
+            IsMainHotkeyRegistered = TryRegisterSingleHotkey(HOTKEY_ID_MAIN, _storage.Settings.HotkeyMain, "Alt+X");
+            IsTodosHotkeyRegistered = TryRegisterSingleHotkey(HOTKEY_ID_TODOS, _storage.Settings.HotkeyToggleTasks, "Ctrl+Alt+T");
+            IsCompleteTopHotkeyRegistered = TryRegisterSingleHotkey(HOTKEY_ID_COMPLETE_TOP, _storage.Settings.HotkeyCompleteTopTask, "Ctrl+Alt+D");
+            IsPauseHotkeyRegistered = TryRegisterSingleHotkey(HOTKEY_ID_PAUSE, _storage.Settings.HotkeyPause, "Ctrl+Alt+P");
+        }
+        catch { }
+
+        SyncHotkeyLabels();
+    }
+
+    private bool TryRegisterSingleHotkey(int id, string? configured, string fallback)
+    {
+        string candidate = string.IsNullOrWhiteSpace(configured) ? fallback : configured;
+        if (!HotkeyParser.TryParse(candidate, out var parsed) && !HotkeyParser.TryParse(fallback, out parsed))
+            return false;
+
+        return RegisterHotKey(_windowHandle, id, parsed.Modifiers, parsed.VirtualKey);
+    }
+
+    private void SyncHotkeyLabels()
+    {
+        string mainShortcut = string.IsNullOrWhiteSpace(_storage.Settings.HotkeyMain)
+            ? "Alt+X"
+            : _storage.Settings.HotkeyMain;
+        if (TxtBtnMainHotkeyHint != null)
+        {
+            TxtBtnMainHotkeyHint.Text = mainShortcut;
+        }
+    }
+
     protected override void OnSourceInitialized(EventArgs e)
 
     {
@@ -792,19 +838,7 @@ public partial class HudWindow : Window
 
                 _hwndSource?.AddHook(HwndHook);
 
-
-
-                uint modsCtrlAlt = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
-
-                uint modsAltOnly = MOD_ALT | MOD_NOREPEAT;
-
-                RegisterHotKey(_windowHandle, HOTKEY_ID_MAIN, modsAltOnly, VK_X);
-
-                RegisterHotKey(_windowHandle, HOTKEY_ID_TODOS, modsCtrlAlt, VK_T);
-
-                RegisterHotKey(_windowHandle, HOTKEY_ID_COMPLETE_TOP, modsCtrlAlt, VK_D);
-
-                RegisterHotKey(_windowHandle, HOTKEY_ID_PAUSE, modsCtrlAlt, VK_P);
+                RegisterConfiguredHotkeys();
 
             }
 
@@ -971,21 +1005,7 @@ public partial class HudWindow : Window
 
                 handled = true;
 
-                if (_engine.CurrentState == TimerState.Focus)
-
-                {
-
-                    _notifications.Notify("Pause Disabled in Flow", "Use [Break] (Alt+X) to step away and consume earned rest.");
-
-                }
-
-                else
-
-                {
-
-                    _engine.TogglePauseFocus();
-
-                }
+                _engine.TogglePauseFocus();
 
             }
 
@@ -1254,7 +1274,7 @@ public partial class HudWindow : Window
         var workArea = GetCurrentMonitorWorkAreaStruct();
         double centerX = workArea.Left + (workArea.Width / 2.0);
         this.Left = centerX - ExpandedHalfWidth;
-        this.Top = 30.0;
+        this.Top = workArea.Top + 30.0;
         _dockAnchor = new HudDockAnchor(
             HudHorizontalAnchor.Center,
             HudVerticalAnchor.Top,
@@ -1903,6 +1923,14 @@ public partial class HudWindow : Window
 
 
 
+        SyncHotkeyLabels();
+        string mainShortcut = string.IsNullOrWhiteSpace(_storage.Settings.HotkeyMain) ? "Alt+X" : _storage.Settings.HotkeyMain;
+        string pauseShortcut = string.IsNullOrWhiteSpace(_storage.Settings.HotkeyPause) ? "Ctrl+Alt+P" : _storage.Settings.HotkeyPause;
+        if (BtnPause != null)
+        {
+            BtnPause.ToolTip = $"Pause / Resume Flow ({pauseShortcut})";
+        }
+
         bool nonNeutral = _storage.Settings.NonNeutralModeEnabled;
 
         bool vaultEnabled = _storage.Settings.VaultEnabled;
@@ -1941,7 +1969,7 @@ public partial class HudWindow : Window
 
                     TxtBtnMainLabel.Text = "Attempt Done";
 
-                    BtnMain.ToolTip = "Finish Exam Attempt & Open Debrief Scorecard (Alt+X)";
+                    BtnMain.ToolTip = $"Finish Exam Attempt & Open Debrief Scorecard ({mainShortcut})";
 
                     BtnPause.Visibility = Visibility.Collapsed;
 
@@ -1961,7 +1989,7 @@ public partial class HudWindow : Window
 
                     TxtBtnMainLabel.Text = "Break";
 
-                    BtnMain.ToolTip = "Take Earned Break (Alt+X)";
+                    BtnMain.ToolTip = $"Take Earned Break ({mainShortcut})";
 
                     BtnPause.Visibility = Visibility.Collapsed;
 
@@ -2050,8 +2078,8 @@ public partial class HudWindow : Window
                 TxtBtnMainLabel.Text = nonNeutral ? "Flow" : (vaultEnabled ? "Bank" : "End Break");
 
                 BtnMain.ToolTip = nonNeutral
-                    ? "Start Deep Focus (Alt+X)"
-                    : (vaultEnabled ? "Bank Remaining Break to Vault (Alt+X)" : "End Break Early (Alt+X)");
+                    ? $"Start Deep Focus ({mainShortcut})"
+                    : (vaultEnabled ? $"Bank Remaining Break to Vault ({mainShortcut})" : $"End Break Early ({mainShortcut})");
 
                 BtnPause.Visibility = Visibility.Collapsed;
 
@@ -2090,6 +2118,8 @@ public partial class HudWindow : Window
                 PathBtnMainIcon.Data = geomPlay;
 
                 TxtBtnMainLabel.Text = "Flow";
+
+                BtnMain.ToolTip = $"Start Deep Focus ({mainShortcut})";
 
                 BtnPause.Visibility = Visibility.Collapsed;
 
@@ -2152,6 +2182,8 @@ public partial class HudWindow : Window
                 PathBtnMainIcon.Data = geomPlay;
 
                 TxtBtnMainLabel.Text = "Flow";
+
+                BtnMain.ToolTip = $"Start Deep Focus ({mainShortcut})";
 
                 BtnPause.Visibility = Visibility.Collapsed;
 
@@ -3296,6 +3328,10 @@ public partial class HudWindow : Window
         _engine.EnforceNonNeutralMode();
 
         _engine.EnsureTimerRunningIfNeeded();
+
+        RegisterConfiguredHotkeys();
+
+        ExamDrawers.RefreshQueue();
 
         UpdateLockIcon();
 
