@@ -17,10 +17,10 @@
 
     <!-- TAB 1: STATS & HISTORY (Washi Ledger, Tasks/Habits, Ink) -->
     <ScrollViewer x:Name="HistoryScrollViewer" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="32,6,32,36">
+        <StackPanel x:Name="HistoryContentStack" Margin="32,6,32,36">
 
             <!-- 1. TOP LEDGER (Focus Hero + Day Ribbon on Left, 3 Dashed LedgerRows on Right) -->
-            <Border BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,26" Margin="0,0,0,26">
+            <Border x:Name="TopLedgerBorder" BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,26" Margin="0,0,0,26">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="7*"/>

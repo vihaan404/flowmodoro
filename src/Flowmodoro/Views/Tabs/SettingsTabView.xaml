@@ -15,21 +15,21 @@
     </UserControl.Resources>
 
     <ScrollViewer x:Name="SettingsScrollViewer" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="32,8,32,80">
+        <StackPanel x:Name="SettingsContentStack" Margin="32,8,32,80">
 
             <!-- CHAPTER 0. Features & modules -->
             <Border BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,22" Margin="0,0,0,22">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="210"/>
-                        <ColumnDefinition Width="32"/>
+                        <ColumnDefinition x:Name="ColChapter0" Width="210"/>
+                        <ColumnDefinition x:Name="GapChapter0" Width="32"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
                     <!-- Chapter Header -->
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="0." FontFamily="{StaticResource FontDisplay}" FontStyle="Italic" FontWeight="Light" FontSize="54" Foreground="{StaticResource SealBrush}" Margin="0,-10,0,0"/>
-                        <TextBlock Text="Features &amp; modules" FontFamily="{StaticResource FontDisplay}" FontSize="23" Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        <TextBlock x:Name="NumChapter0" Text="0." FontFamily="{StaticResource FontDisplay}" FontStyle="Italic" FontWeight="Light" FontSize="54" Foreground="{StaticResource SealBrush}" Margin="0,-10,0,0"/>
+                        <TextBlock x:Name="TitleChapter0" Text="Features &amp; modules" FontFamily="{StaticResource FontDisplay}" FontSize="23" Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         <TextBlock Text="Keep Flowmodoro as minimal or as strict as you want. Turn on extra systems anytime." FontSize="12.5" Foreground="{StaticResource Ink3Brush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                     </StackPanel>
 
@@ -122,15 +122,15 @@
             <Border BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,22" Margin="0,0,0,22">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="210"/>
-                        <ColumnDefinition Width="32"/>
+                        <ColumnDefinition x:Name="ColChapter1" Width="210"/>
+                        <ColumnDefinition x:Name="GapChapter1" Width="32"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
                     <!-- Chapter Header -->
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="i." FontFamily="{StaticResource FontDisplay}" FontStyle="Italic" FontWeight="Light" FontSize="54" Foreground="{StaticResource SealBrush}" Margin="0,-10,0,0"/>
-                        <TextBlock Text="Startup &amp; launch momentum" FontFamily="{StaticResource FontDisplay}" FontSize="23" Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        <TextBlock x:Name="NumChapter1" Text="i." FontFamily="{StaticResource FontDisplay}" FontStyle="Italic" FontWeight="Light" FontSize="54" Foreground="{StaticResource SealBrush}" Margin="0,-10,0,0"/>
+                        <TextBlock x:Name="TitleChapter1" Text="Startup &amp; launch momentum" FontFamily="{StaticResource FontDisplay}" FontSize="23" Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         <TextBlock Text="Lower the cost of beginning. The first minute decides the day." FontSize="12.5" Foreground="{StaticResource Ink3Brush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                     </StackPanel>
 
@@ -253,15 +253,15 @@
             <Border BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,22" Margin="0,0,0,22">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="210"/>
-                        <ColumnDefinition Width="32"/>
+                        <ColumnDefinition x:Name="ColChapter2" Width="210"/>
+                        <ColumnDefinition x:Name="GapChapter2" Width="32"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
                     <!-- Chapter Header -->
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="ii." FontFamily="{StaticResource FontDisplay}" FontStyle="Italic" FontWeight="Light" FontSize="54" Foreground="{StaticResource SealBrush}" Margin="0,-10,0,0"/>
-                        <TextBlock Text="HUD &amp; ghost mode" FontFamily="{StaticResource FontDisplay}" FontSize="23" Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        <TextBlock x:Name="NumChapter2" Text="ii." FontFamily="{StaticResource FontDisplay}" FontStyle="Italic" FontWeight="Light" FontSize="54" Foreground="{StaticResource SealBrush}" Margin="0,-10,0,0"/>
+                        <TextBlock x:Name="TitleChapter2" Text="HUD &amp; ghost mode" FontFamily="{StaticResource FontDisplay}" FontSize="23" Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         <TextBlock Text="A timer that stays present but never loud. It fades when you look away." FontSize="12.5" Foreground="{StaticResource Ink3Brush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                     </StackPanel>
 
@@ -341,6 +341,25 @@
                                     </Border>
                                 </StackPanel>
                             </StackPanel>
+                        </Border>
+
+                        <!-- HUD Size Scale Card -->
+                        <Border Background="#99EBE3D4"
+                                BorderBrush="{StaticResource RuleBrush}"
+                                BorderThickness="1"
+                                CornerRadius="17"
+                                Padding="20,12"
+                                Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="64"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="HUD size" FontSize="13" Foreground="{StaticResource Ink2Brush}" VerticalAlignment="Center"/>
+                                <Slider x:Name="SliderHudScale" Grid.Column="1" Minimum="75" Maximum="125" Value="100" TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="SliderHudScale_ValueChanged"/>
+                                <TextBlock x:Name="TxtHudScale" Grid.Column="2" Text="100%" FontFamily="{StaticResource FontDisplay}" FontSize="22" Foreground="{StaticResource InkBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
                         </Border>
 
                         <!-- Row 2: Lock HUD Position -->
@@ -477,15 +496,15 @@
             <!-- CHAPTER iii. Flow ratio & audio cues -->
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="210"/>
-                    <ColumnDefinition Width="32"/>
+                    <ColumnDefinition x:Name="ColChapter3" Width="210"/>
+                    <ColumnDefinition x:Name="GapChapter3" Width="32"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- Chapter Header -->
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="iii." FontFamily="{StaticResource FontDisplay}" FontStyle="Italic" FontWeight="Light" FontSize="54" Foreground="{StaticResource SealBrush}" Margin="0,-10,0,0"/>
-                    <TextBlock Text="Flow ratio &amp; audio cues" FontFamily="{StaticResource FontDisplay}" FontSize="23" Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="NumChapter3" Text="iii." FontFamily="{StaticResource FontDisplay}" FontStyle="Italic" FontWeight="Light" FontSize="54" Foreground="{StaticResource SealBrush}" Margin="0,-10,0,0"/>
+                    <TextBlock x:Name="TitleChapter3" Text="Flow ratio &amp; audio cues" FontFamily="{StaticResource FontDisplay}" FontSize="23" Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                     <TextBlock Text="Calibrate your work-to-rest rhythm, mechanical cues, and Break Vault." FontSize="12.5" Foreground="{StaticResource Ink3Brush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                 </StackPanel>
 

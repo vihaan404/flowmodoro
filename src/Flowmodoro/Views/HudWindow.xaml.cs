@@ -621,6 +621,26 @@ public partial class HudWindow : Window
 
 
 
+    private double UserHudScale => Math.Clamp(_storage.Settings.FontSizeScale, 0.75, 1.25);
+    private double CurrentExpandedWindowWidth => (ExpandedCardWidth * UserHudScale) + OuterHorizontalMargin;
+    private double CurrentExpandedHalfWidth => CurrentExpandedWindowWidth / 2.0;
+
+    private void ApplyUserHudScale()
+    {
+        if (_isInHostagePosition) return;
+        double scale = UserHudScale;
+        if (Math.Abs(HostageLayoutScale.ScaleX - scale) > 0.005)
+        {
+            HostageLayoutScale.ScaleX = scale;
+            HostageLayoutScale.ScaleY = scale;
+        }
+        double targetWidth = CurrentExpandedWindowWidth;
+        if (Math.Abs(this.Width - targetWidth) > 0.5)
+        {
+            this.Width = targetWidth;
+        }
+    }
+
     private void SyncHostagePositionAndScale()
 
     {
@@ -641,7 +661,7 @@ public partial class HudWindow : Window
 
 
 
-            double scale = _engine.GetHostageScaleMultiplier();
+            double scale = UserHudScale * _engine.GetHostageScaleMultiplier();
 
             if (!_isInHostagePosition || Math.Abs(scale - _lastHostageScale) > 0.01)
 
@@ -655,7 +675,7 @@ public partial class HudWindow : Window
 
                 HostageLayoutScale.ScaleY = scale;
 
-                this.Width = ExpandedWindowWidth * scale;
+                this.Width = (ExpandedCardWidth * scale) + OuterHorizontalMargin;
 
                 HudCardHost.HorizontalAlignment = HorizontalAlignment.Center;
 
@@ -677,14 +697,15 @@ public partial class HudWindow : Window
 
             _lastHostageScale = 1.0;
 
-            HostageLayoutScale.ScaleX = 1.0;
-
-            HostageLayoutScale.ScaleY = 1.0;
-
-            this.Width = ExpandedWindowWidth;
+            ApplyUserHudScale();
 
             RestorePosition();
 
+        }
+
+        else
+        {
+            ApplyUserHudScale();
         }
 
     }
@@ -747,7 +768,7 @@ public partial class HudWindow : Window
 
         var (targetLeft, targetTop) = HudDockingCalculator.ComputePositionForSize(
             _dockAnchor.Value,
-            ExpandedWindowWidth,
+            CurrentExpandedWindowWidth,
             windowHeight,
             HudMargins,
             workArea,
@@ -3344,6 +3365,10 @@ public partial class HudWindow : Window
         UpdateTopBarCenterText();
 
         UpdateMicroCommitmentBar();
+
+        ApplyUserHudScale();
+
+        ApplyAnchorPosition(clampToWorkArea: true);
 
         SyncVisibilityAndOpacity();
 

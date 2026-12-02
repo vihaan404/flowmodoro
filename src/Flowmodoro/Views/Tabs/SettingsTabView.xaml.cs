@@ -97,6 +97,10 @@ public partial class SettingsTabView : UserControl
         TxtHoverOpacity.Text = $"{(int)SliderHoverOpacity.Value}%";
         if (PreviewHoverPill != null) PreviewHoverPill.Opacity = s.HoverOpacity;
 
+        double clampedHudScale = Math.Clamp(s.FontSizeScale, 0.75, 1.25);
+        if (SliderHudScale != null) SliderHudScale.Value = Math.Round(clampedHudScale * 100);
+        if (TxtHudScale != null) TxtHudScale.Text = $"{(int)Math.Round(clampedHudScale * 100)}%";
+
         ChkLockPosition.IsChecked = s.IsLocked;
         ChkPinTopTask.IsChecked = s.PinTopTaskInFlow;
         TxtMotivationSetting.Text = s.MotivationText ?? "";
@@ -324,6 +328,36 @@ public partial class SettingsTabView : UserControl
         _storage.Settings.HoverOpacity = opacity;
         _requestSettingsSave?.Invoke();
         _hudWindow?.RefreshSettings();
+    }
+
+    private void SliderHudScale_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_isInitializing || TxtHudScale == null || _storage == null) return;
+        int pct = (int)Math.Round(SliderHudScale.Value);
+        TxtHudScale.Text = $"{pct}%";
+        _storage.Settings.FontSizeScale = Math.Clamp(pct / 100.0, 0.75, 1.25);
+        _requestSettingsSave?.Invoke();
+        _hudWindow?.RefreshSettings();
+    }
+
+    public void ApplyResponsiveLayout(bool compact)
+    {
+        if (SettingsContentStack != null)
+            SettingsContentStack.Margin = compact ? new Thickness(20, 6, 20, 48) : new Thickness(32, 8, 32, 80);
+
+        var colWidth = new GridLength(compact ? 155 : 210);
+        var gapWidth = new GridLength(compact ? 20 : 32);
+        double numSize = compact ? 40 : 54;
+        double titleSize = compact ? 19 : 23;
+
+        foreach (var col in new[] { ColChapter0, ColChapter1, ColChapter2, ColChapter3 })
+            if (col != null) col.Width = colWidth;
+        foreach (var gap in new[] { GapChapter0, GapChapter1, GapChapter2, GapChapter3 })
+            if (gap != null) gap.Width = gapWidth;
+        foreach (var num in new[] { NumChapter0, NumChapter1, NumChapter2, NumChapter3 })
+            if (num != null) num.FontSize = numSize;
+        foreach (var title in new[] { TitleChapter0, TitleChapter1, TitleChapter2, TitleChapter3 })
+            if (title != null) title.FontSize = titleSize;
     }
 
     private void SettingChanged(object sender, RoutedEventArgs e)

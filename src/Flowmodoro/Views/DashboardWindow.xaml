@@ -46,12 +46,13 @@
 
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="62"/>
+                <RowDefinition x:Name="TitleBarRow" Height="62"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
             <!-- ROW 0: Unified Titlebar & Editorial Header (BrandMark + Recessed Pill Tabs + Window Controls) -->
-            <Border Grid.Row="0"
+            <Border x:Name="TitleBarBorder"
+                    Grid.Row="0"
                     Background="#38EBE3D4"
                     BorderBrush="#99D6CBB6"
                     BorderThickness="0,0,0,1"

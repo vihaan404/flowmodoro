@@ -58,9 +58,12 @@ public partial class DashboardWindow : Window
 
         this.Loaded += (s, e) =>
         {
+            ApplyResponsiveLayout();
             RefreshData();
             _isInitializing = false;
         };
+
+        this.SizeChanged += (s, e) => ApplyResponsiveLayout();
 
         this.IsVisibleChanged += (s, e) =>
         {
@@ -109,6 +112,23 @@ public partial class DashboardWindow : Window
     }
 
     // --- WINDOW CHROME CONTROLS ---
+
+    private bool? _lastCompactLayout;
+
+    private void ApplyResponsiveLayout()
+    {
+        double w = ActualWidth > 0 ? ActualWidth : Width;
+        double h = ActualHeight > 0 ? ActualHeight : Height;
+        bool compact = w < 900 || h < 740;
+        if (_lastCompactLayout == compact) return;
+        _lastCompactLayout = compact;
+
+        if (TitleBarRow != null) TitleBarRow.Height = new GridLength(compact ? 54 : 62);
+        if (TitleBarBorder != null) TitleBarBorder.Padding = compact ? new Thickness(20, 0, 10, 0) : new Thickness(28, 0, 14, 0);
+
+        HistoryViewControl?.ApplyResponsiveLayout(compact);
+        SettingsViewControl?.ApplyResponsiveLayout(compact);
+    }
 
     private void FitInitialSizeToWorkArea()
     {

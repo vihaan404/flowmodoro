@@ -309,6 +309,31 @@ public partial class StatsHistoryTabView : UserControl
             DividerVaultBank.Visibility = showVault ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    public void ApplyResponsiveLayout(bool compact)
+    {
+        if (HistoryContentStack != null)
+            HistoryContentStack.Margin = compact ? new Thickness(20, 4, 20, 24) : new Thickness(32, 6, 32, 36);
+        if (TopLedgerBorder != null)
+        {
+            TopLedgerBorder.Padding = compact ? new Thickness(0, 0, 0, 18) : new Thickness(0, 0, 0, 26);
+            TopLedgerBorder.Margin = compact ? new Thickness(0, 0, 0, 18) : new Thickness(0, 0, 0, 26);
+        }
+
+        double heroDigits = compact ? 58 : 82;
+        double heroUnits = compact ? 34 : 48;
+        double rowMetrics = compact ? 26 : 32;
+
+        if (RunFocusHours != null) RunFocusHours.FontSize = heroDigits;
+        if (RunFocusMins != null) RunFocusMins.FontSize = heroDigits;
+        if (RunFocusHoursUnit != null) RunFocusHoursUnit.FontSize = heroUnits;
+        if (RunFocusMinsUnit != null) RunFocusMinsUnit.FontSize = heroUnits;
+
+        if (TxtTodayBreak != null) TxtTodayBreak.FontSize = rowMetrics;
+        if (TxtTodayDrift != null) TxtTodayDrift.FontSize = rowMetrics;
+        if (TxtVaultBalance != null) TxtVaultBalance.FontSize = rowMetrics;
+        if (TaskEditor != null) TaskEditor.Margin = compact ? new Thickness(0, 0, 0, 18) : new Thickness(0, 0, 0, 26);
+    }
+
 
 
 
