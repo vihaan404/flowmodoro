@@ -225,8 +225,10 @@ public static class VisualSnapshotService
             RenderWindowToPng(ghostHud, hudWidth, (int)Math.Ceiling(Math.Max(110, ghostHud.ActualHeight)), hudGhostPath);
             results.Add(hudGhostPath);
 
+            ghostHud.Cleanup();
             ghostHud.Close();
-            dashboard.Close();
+            dashboard.ForceClose();
+            hud.Cleanup();
             hud.Close();
         }
         finally
@@ -506,10 +508,12 @@ public static class VisualSnapshotService
             RenderWindowToPng(ghostHud, hudWidth, (int)Math.Max(110, Math.Ceiling(ghostHud.ActualHeight)), hudGhostPill);
             results.Add(hudGhostPill);
             Console.WriteLine($"  [*]   HUD Compact Ghost Pill   -> {hudGhostPill}");
+            ghostHud.Cleanup();
             ghostHud.Close();
 
-            dashboard.Close();
+            dashboard.ForceClose();
 
+            hud.Cleanup();
             hud.Close();
         }
         finally

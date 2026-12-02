@@ -15,6 +15,7 @@ public partial class DashboardWindow : Window
     private readonly HudWindow _hudWindow;
     private readonly AmbientAudioService? _ambientAudio;
     private bool _isInitializing = true;
+    private bool _allowClose;
 
     // Direct forwarding properties for VisualSnapshotService & external callers
     public ScrollViewer HistoryView => HistoryViewControl.ScrollViewer;
@@ -52,8 +53,11 @@ public partial class DashboardWindow : Window
 
         this.Closing += (s, e) =>
         {
-            e.Cancel = true;
-            this.Hide();
+            if (!_allowClose)
+            {
+                e.Cancel = true;
+                this.Hide();
+            }
         };
 
         this.Loaded += (s, e) =>
@@ -157,6 +161,12 @@ public partial class DashboardWindow : Window
     private void BtnCloseWindow_Click(object sender, RoutedEventArgs e)
     {
         this.Hide();
+    }
+
+    internal void ForceClose()
+    {
+        _allowClose = true;
+        Close();
     }
 
     private void UpdateHeaderGreeting()

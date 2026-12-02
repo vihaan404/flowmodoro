@@ -13,34 +13,7 @@ namespace Flowmodoro.Tests;
 [Collection("WpfUi")]
 public class UiIntegrationTests
 {
-    private static void RunOnStaThread(Action action)
-    {
-        Exception? captured = null;
-        var thread = new Thread(() =>
-        {
-            try
-            {
-                if (System.Windows.Application.Current == null)
-                {
-                    var app = new Flowmodoro.App();
-                    app.InitializeComponent();
-                }
-                action();
-            }
-            catch (Exception ex)
-            {
-                captured = ex;
-            }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-
-        if (captured != null)
-        {
-            throw new InvalidOperationException($"STA UI test failed: {captured.Message}", captured);
-        }
-    }
+    private static void RunOnStaThread(Action action) => WpfTestHost.Run(action);
 
     private static void DrainDispatcher(Dispatcher dispatcher) =>
         dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
@@ -236,6 +209,9 @@ public class UiIntegrationTests
                 Assert.Equal(Visibility.Visible, hud.GhostProgressArc.Visibility);
                 Assert.NotNull(hud.GhostProgressArc.Data);
                 engine.Reset();
+                dashboard.ForceClose();
+                hud.Cleanup();
+                hud.Close();
             });
         }
         finally
@@ -348,7 +324,8 @@ public class UiIntegrationTests
                 Assert.Equal(Visibility.Visible, hud.VaultBadge.Visibility);
                 Assert.Equal(Visibility.Visible, hud.BtnAmbientSound.Visibility);
 
-                dashboard.Close();
+                dashboard.ForceClose();
+                hud.Cleanup();
                 hud.Close();
             });
         }

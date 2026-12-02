@@ -1947,10 +1947,7 @@ public partial class HudWindow : Window
         SyncHotkeyLabels();
         string mainShortcut = string.IsNullOrWhiteSpace(_storage.Settings.HotkeyMain) ? "Alt+X" : _storage.Settings.HotkeyMain;
         string pauseShortcut = string.IsNullOrWhiteSpace(_storage.Settings.HotkeyPause) ? "Ctrl+Alt+P" : _storage.Settings.HotkeyPause;
-        if (BtnPause != null)
-        {
-            BtnPause.ToolTip = $"Pause / Resume Flow ({pauseShortcut})";
-        }
+        BtnPause.ToolTip = $"Pause / Resume Flow ({pauseShortcut})";
 
         bool nonNeutral = _storage.Settings.NonNeutralModeEnabled;
 
