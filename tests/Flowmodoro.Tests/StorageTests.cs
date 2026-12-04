@@ -332,5 +332,20 @@ public class StorageTests : IDisposable
         var second = new StorageService(_testDir);
         Assert.False(second.IsFreshInstall);
     }
+
+    [Fact]
+    public void StorageService_CorruptSettingsWithoutBackup_RecoversToMinimalMode()
+    {
+        Directory.CreateDirectory(_testDir);
+        File.WriteAllText(Path.Combine(_testDir, "settings.json"), "{ invalid json");
+
+        var recovered = new StorageService(_testDir);
+
+        Assert.False(recovered.Settings.VaultEnabled);
+        Assert.False(recovered.Settings.DriftTrackingEnabled);
+        Assert.False(recovered.Settings.TestArenaEnabled);
+        Assert.Equal(AppSettings.CurrentSettingsSchemaVersion, recovered.Settings.SettingsSchemaVersion);
+        Assert.False(string.IsNullOrEmpty(recovered.LastRecoveryWarning));
+    }
 }
 

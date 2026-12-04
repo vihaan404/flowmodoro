@@ -2078,7 +2078,7 @@ public partial class HudWindow : Window
 
             case TimerState.Focus:
 
-                bool isExam = !string.IsNullOrEmpty(_storage.Data.ActiveScheduledTestId);
+                bool isExam = _engine.HasValidActiveExam();
 
                 StateLabel.Text = isExam ? "EXAM" : "FLOW";
 
@@ -2890,7 +2890,7 @@ public partial class HudWindow : Window
 
             case TimerState.Focus:
 
-                if (!string.IsNullOrEmpty(_storage.Data.ActiveScheduledTestId))
+                if (_engine.HasValidActiveExam())
 
                 {
 
@@ -3460,6 +3460,8 @@ public partial class HudWindow : Window
 
     {
 
+        _engine.ReconcileModuleSettings();
+
         _engine.EnforceNonNeutralMode();
 
         _engine.EnsureTimerRunningIfNeeded();
@@ -3479,6 +3481,8 @@ public partial class HudWindow : Window
         UpdateTopBarCenterText();
 
         UpdateMicroCommitmentBar();
+
+        SyncHostagePositionAndScale();
 
         ApplyUserHudScale();
 

@@ -697,4 +697,83 @@ public class TestArenaTests : IDisposable
         Assert.True(exam.TestLaunched);
     }
 
+    [Fact]
+    public void DeleteActiveScheduledTest_ClearsActiveExamId_AndHasValidActiveExamIsFalse()
+    {
+        var test = new ScheduledTestItem
+        {
+            Title = "Algorithms Mock",
+            TestUrl = "https://example.com/algo",
+            ScheduledTime = DateTime.Now
+        };
+        _storage.AddScheduledTest(test);
+        Assert.True(_engine.StartExamAttempt(test.Id));
+        Assert.True(_engine.HasValidActiveExam());
+
+        Assert.True(_storage.DeleteScheduledTest(test.Id));
+        Assert.Null(_storage.Data.ActiveScheduledTestId);
+        Assert.False(_engine.HasValidActiveExam());
+    }
+
+    [Fact]
+    public void StartExamAttempt_FromActiveOrPausedFlow_DoesNotCreditPriorFocusToExam()
+    {
+        var clock = new ManualTimeProvider(new DateTimeOffset(2026, 12, 4, 14, 0, 0, TimeSpan.Zero));
+        var engine = new TimerEngine(_storage, clock);
+
+        var test = new ScheduledTestItem
+        {
+            Title = "OS Full Mock",
+            TestUrl = "https://example.com/os-mock",
+            ScheduledTime = DateTime.Now
+        };
+        _storage.AddScheduledTest(test);
+
+        // Work 10 minutes of casual Focus, then pause
+        engine.StartFocus();
+        clock.Advance(TimeSpan.FromMinutes(10));
+        engine.PauseFocus();
+
+        // Launch exam via StartExamAttempt -> must settle prior 10m as normal focus, NOT exam focus
+        Assert.True(engine.StartExamAttempt(test.Id));
+        var updated = _storage.GetScheduledTests().First(t => t.Id == test.Id);
+        Assert.Equal(0, updated.ActualFocusDurationMs);
+        Assert.Equal(TimerState.Focus, engine.CurrentState);
+        Assert.Equal(test.Id, _storage.Data.ActiveScheduledTestId);
+
+        // Advance 5 minutes in exam and finish
+        clock.Advance(TimeSpan.FromMinutes(5));
+        engine.FinishExamAttempt();
+
+        updated = _storage.GetScheduledTests().First(t => t.Id == test.Id);
+        Assert.InRange(updated.ActualFocusDurationMs, 4 * 60_000, 6 * 60_000);
+    }
+
+    [Fact]
+    public void DisablingDriftTracking_ExitsHostageModeAndReconcilesActiveDriftToIdle()
+    {
+        var clock = new ManualTimeProvider(new DateTimeOffset(2026, 12, 4, 14, 0, 0, TimeSpan.Zero));
+        _storage.Settings.DriftTrackingEnabled = true;
+        _storage.Settings.AggressiveDriftAlertEnabled = true;
+        _storage.Settings.FocusToBreakRatio = 5.0;
+        var engine = new TimerEngine(_storage, clock);
+
+        // Focus 5m -> earned 1m break -> advance 2m into Drift
+        engine.StartFocus();
+        clock.Advance(TimeSpan.FromMinutes(5));
+        engine.TakeBreak();
+        clock.Advance(TimeSpan.FromMinutes(2));
+        engine.ProcessTick();
+
+        Assert.Equal(TimerState.Drift, engine.CurrentState);
+        Assert.True(engine.IsHostageModeActive);
+
+        // Disable Drift tracking in Settings while hostage takeover is active
+        _storage.Settings.DriftTrackingEnabled = false;
+        Assert.False(engine.IsHostageModeActive);
+
+        engine.ReconcileModuleSettings();
+        Assert.Equal(TimerState.Idle, engine.CurrentState);
+    }
+
 }

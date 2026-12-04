@@ -59,9 +59,42 @@ public class TimerEngine
     public bool IsFirstBloodUnlocked => !_storage.Settings.FirstBloodEnabled || _storage.IsFirstBloodUnlocked(StorageService.GetStudyDateKey(LocalNow));
 
     public bool IsHostageModeActive =>
+        _storage.Settings.DriftTrackingEnabled &&
         _storage.Settings.AggressiveDriftAlertEnabled && (
             CurrentState == TimerState.Drift ||
             (!IsFirstBloodUnlocked && CurrentState == TimerState.Idle && GetUnstartedDurationMs() >= FirstBloodHostageThresholdMs));
+
+    public void ReconcileModuleSettings()
+    {
+        if (!_storage.Settings.DriftTrackingEnabled && CurrentState == TimerState.Drift)
+        {
+            TrySettleOvertime();
+            _activeSessionId = null;
+            _sessionTimer.EnterIdle();
+            if (IsFirstBloodUnlocked) _timer.Stop();
+            StateChanged?.Invoke();
+            Tick?.Invoke();
+            return;
+        }
+
+        StateChanged?.Invoke();
+    }
+
+    public bool HasValidActiveExam()
+    {
+        string? activeId = _storage.Data.ActiveScheduledTestId;
+        if (string.IsNullOrEmpty(activeId)) return false;
+
+        bool exists = _storage.GetScheduledTests().Exists(t => t.Id == activeId);
+        if (!exists)
+        {
+            _storage.Data.ActiveScheduledTestId = null;
+            _storage.SaveData();
+            return false;
+        }
+
+        return true;
+    }
 
     public double GetHostageScaleMultiplier()
     {
@@ -763,6 +796,11 @@ public class TimerEngine
             test.ActualFocusDurationMs = Math.Max(test.ActualFocusDurationMs, durationMs);
             _storage.UpdateScheduledTest(test);
             TestCompletedPromptRequested?.Invoke(test, test.ActualFocusDurationMs);
+        }
+        else if (!string.IsNullOrEmpty(_storage.Data.ActiveScheduledTestId))
+        {
+            _storage.Data.ActiveScheduledTestId = null;
+            _storage.SaveData();
         }
     }
 

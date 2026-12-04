@@ -51,10 +51,15 @@ public class StorageService
         {
             LastRecoveryWarning = null;
 
-            Settings = LoadJsonWithRecovery<AppSettings>(_settingsPath, "settings", out bool saveDefaultSettings, out _);
+            Settings = LoadJsonWithRecovery<AppSettings>(_settingsPath, "settings", out bool saveDefaultSettings, out string? settingsRecoveryWarning);
             IsFreshInstall = saveDefaultSettings;
+            bool recoveredCorruptSettings = !string.IsNullOrEmpty(settingsRecoveryWarning);
+            if (recoveredCorruptSettings)
+            {
+                LastRecoveryWarning = settingsRecoveryWarning;
+            }
             bool migratedLegacySettings = false;
-            if (saveDefaultSettings)
+            if (saveDefaultSettings || (recoveredCorruptSettings && Settings.SettingsSchemaVersion == 0))
             {
                 Settings.SettingsSchemaVersion = AppSettings.CurrentSettingsSchemaVersion;
             }
@@ -69,7 +74,7 @@ public class StorageService
                 migratedLegacySettings = true;
             }
 
-            if (saveDefaultSettings || migratedLegacySettings)
+            if (saveDefaultSettings || migratedLegacySettings || recoveredCorruptSettings)
             {
                 SaveSettings();
             }
@@ -1140,7 +1145,14 @@ public class StorageService
         lock (_lock)
         {
             removed = Data.ScheduledTests.RemoveAll(t => t.Id == id) > 0;
-            if (removed) SaveData();
+            if (removed)
+            {
+                if (Data.ActiveScheduledTestId == id)
+                {
+                    Data.ActiveScheduledTestId = null;
+                }
+                SaveData();
+            }
         }
         if (removed) ScheduledTestsChanged?.Invoke();
         return removed;

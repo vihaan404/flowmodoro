@@ -946,7 +946,12 @@ public partial class TestArenaTabView : UserControl
             btnDelete.Click += (s, e) =>
             {
                 if (_storage == null) return;
+                bool wasActive = _storage.Data.ActiveScheduledTestId == test.Id;
                 _storage.DeleteScheduledTest(test.Id);
+                if (wasActive)
+                {
+                    _engine?.ReconcileModuleSettings();
+                }
             };
             headerRightStack.Children.Add(btnDelete);
         }
@@ -1031,12 +1036,10 @@ public partial class TestArenaTabView : UserControl
         btnLaunch.Click += (s, e) =>
         {
             if (_storage == null || _engine == null) return;
-            test.State = TestState.Active;
-            test.TestLaunched = true;
-            _storage.Data.ActiveScheduledTestId = test.Id;
-            _storage.UpdateScheduledTest(test);
-            BrowserLauncher.LaunchFullscreenTest(test.TestUrl);
-            _engine.StartFocus();
+            if (_engine.StartExamAttempt(test.Id))
+            {
+                BrowserLauncher.LaunchFullscreenTest(test.TestUrl);
+            }
         };
         Grid.SetColumn(btnLaunch, 0);
         footerGrid.Children.Add(btnLaunch);
