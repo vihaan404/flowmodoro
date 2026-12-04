@@ -14,7 +14,7 @@
     <Product>Flowmodoro</Product>
     <AssemblyTitle>Flowmodoro</AssemblyTitle>
     <Description>Minimalist floating Flowtime productivity timer and focus companion for Windows.</Description>
-    <Version>1.1.1</Version>
+    <Version>0.1.2</Version>
   </PropertyGroup>
 
   <ItemGroup>
