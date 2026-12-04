@@ -7,7 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
-    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!-- WPF's generated Main() ignores WinForms ApplicationHighDpiMode and requires PerMonitorV2 in app.manifest -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Product>Flowmodoro</Product>

@@ -89,3 +89,21 @@ begin
   SignalGracefulClose();
   Result := True;
 end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  RunVal: string;
+  InstalledExe: string;
+begin
+  if CurUninstallStep = usPostUninstall then
+  begin
+    if RegQueryStringValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Flowmodoro', RunVal) then
+    begin
+      InstalledExe := ExpandConstant('{app}\Flowmodoro.exe');
+      if CompareText(RemoveQuotes(Trim(RunVal)), InstalledExe) = 0 then
+      begin
+        RegDeleteValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Flowmodoro');
+      end;
+    end;
+  end;
+end;

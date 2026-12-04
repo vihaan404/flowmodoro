@@ -39,7 +39,7 @@ public class AmbientAudioServiceTests
         var storage = new StorageService(tempDir);
         storage.Settings.AmbientSoundEnabled = false;
         storage.Settings.AmbientSoundVolume = 0.6;
-        storage.Settings.AmbientAutoStartWithFlow = false;
+        storage.Settings.AmbientAutoStartWithFlow = true;
 
         var engine = new TimerEngine(storage);
         var mockBackend = new MockAudioPlayerBackend();
@@ -361,6 +361,65 @@ public class AmbientAudioServiceTests
             Assert.False(service.IsEnabled);
             Assert.False(service.IsPlaying);
             Assert.False(mockBackend.IsPlaying);
+        }
+        finally
+        {
+            service.Dispose();
+            try { Directory.Delete(tempDir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void AutoStartDisabled_DoesNotAutoPlayOnFocusStart_EvenWhenModuleEnabled()
+    {
+        var (storage, engine, service, mockBackend, _, tempDir) = CreateFixture();
+        try
+        {
+            service.IsEnabled = true;
+            storage.Settings.AmbientAutoStartWithFlow = false;
+
+            engine.StartFocus();
+
+            Assert.False(service.IsPlaying);
+            Assert.False(mockBackend.IsPlaying);
+
+            // Manual toggle via HUD drawer starts playback without turning off the module
+            service.ToggleMute();
+            Assert.True(service.IsEnabled);
+            Assert.True(service.IsPlaying);
+            Assert.True(mockBackend.IsPlaying);
+        }
+        finally
+        {
+            service.Dispose();
+            try { Directory.Delete(tempDir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void ToggleMute_PausesAndResumesWithoutDisablingModule()
+    {
+        var (storage, engine, service, mockBackend, _, tempDir) = CreateFixture();
+        try
+        {
+            service.IsEnabled = true;
+            engine.StartFocus();
+            Assert.True(service.IsPlaying);
+
+            // Mute from HUD -> stops playback, sets IsMuted, keeps module enabled (HUD button stays visible)
+            service.ToggleMute();
+            Assert.True(service.IsEnabled);
+            Assert.True(storage.Settings.AmbientSoundEnabled);
+            Assert.True(service.IsMuted);
+            Assert.False(service.IsPlaying);
+            Assert.True(mockBackend.IsPaused);
+
+            // Unmute from HUD -> resumes playback immediately during Focus
+            service.ToggleMute();
+            Assert.True(service.IsEnabled);
+            Assert.False(service.IsMuted);
+            Assert.True(service.IsPlaying);
+            Assert.True(mockBackend.IsPlaying);
         }
         finally
         {

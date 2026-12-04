@@ -196,6 +196,12 @@ public partial class App : Application
         // 7. Show HUD and apply startup momentum (Warmup + Auto-Unroll Tasks)
         _hudWindow.Show();
         _hudWindow.ApplyStartupMomentum();
+
+        // On a brand-new install, open the Dashboard once so first-time users immediately see the app
+        if (_storage.IsFreshInstall)
+        {
+            OpenDashboard();
+        }
     }
 
     private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)

@@ -15,9 +15,12 @@ public class AmbientAudioService : IDisposable
     private string? _resolvedTrackPath;
     private bool _isLoaded = false;
     private bool _isDisposed = false;
+    private bool _wasPlayingBeforePause = false;
     private TimerState _lastState = TimerState.Idle;
 
     public event Action? StatusChanged;
+
+    public bool IsMuted { get; private set; } = false;
 
     public bool IsEnabled
     {
@@ -27,6 +30,10 @@ public class AmbientAudioService : IDisposable
             if (_storage.Settings.AmbientSoundEnabled != value)
             {
                 _storage.Settings.AmbientSoundEnabled = value;
+                if (value)
+                {
+                    IsMuted = false;
+                }
                 _storage.SaveSettings();
                 if (!value && IsPlaying)
                 {
@@ -191,6 +198,7 @@ public class AmbientAudioService : IDisposable
 
         if (IsEnabled)
         {
+            IsMuted = false;
             if (_engine.CurrentState == TimerState.Focus)
             {
                 Play();
@@ -201,6 +209,39 @@ public class AmbientAudioService : IDisposable
             Pause();
         }
 
+        StatusChanged?.Invoke();
+    }
+
+    public void ToggleMute()
+    {
+        if (!IsEnabled) return;
+
+        if (IsPlaying)
+        {
+            IsMuted = true;
+            Pause();
+            return;
+        }
+
+        if (IsMuted)
+        {
+            IsMuted = false;
+            if (_engine.CurrentState == TimerState.Focus && HasTrackFile)
+            {
+                Play();
+                return;
+            }
+            StatusChanged?.Invoke();
+            return;
+        }
+
+        if (_engine.CurrentState == TimerState.Focus && HasTrackFile)
+        {
+            Play();
+            return;
+        }
+
+        IsMuted = true;
         StatusChanged?.Invoke();
     }
 
@@ -266,35 +307,39 @@ public class AmbientAudioService : IDisposable
 
     public void OnNewFocusSessionStarted()
     {
+        _wasPlayingBeforePause = false;
         try
         {
             _backend.Position = TimeSpan.Zero;
         }
         catch { }
 
-        if (_storage.Settings.AmbientAutoStartWithFlow && HasTrackFile && !IsEnabled)
-        {
-            IsEnabled = true;
-        }
-
-        if (IsEnabled && HasTrackFile)
+        if (IsEnabled && !IsMuted && _storage.Settings.AmbientAutoStartWithFlow && HasTrackFile)
         {
             Play();
         }
         else
         {
+            if (IsPlaying)
+            {
+                Stop();
+                return;
+            }
             StatusChanged?.Invoke();
         }
     }
 
     public void OnFocusPaused()
     {
+        _wasPlayingBeforePause = IsPlaying;
         Pause();
     }
 
     public void OnFocusResumed()
     {
-        if (IsEnabled)
+        bool shouldResume = _wasPlayingBeforePause;
+        _wasPlayingBeforePause = false;
+        if (IsEnabled && !IsMuted && shouldResume)
         {
             Play();
         }
@@ -302,6 +347,7 @@ public class AmbientAudioService : IDisposable
 
     public void OnSessionEnded()
     {
+        _wasPlayingBeforePause = false;
         Stop();
         try
         {
@@ -323,7 +369,7 @@ public class AmbientAudioService : IDisposable
 
     private void OnMediaEnded(object? sender, EventArgs e)
     {
-        if (_engine.CurrentState == TimerState.Focus && IsEnabled)
+        if (_engine.CurrentState == TimerState.Focus && IsEnabled && !IsMuted)
         {
             // Seamless 50m loop: seek to 00:00 and continue playing
             _backend.Position = TimeSpan.Zero;

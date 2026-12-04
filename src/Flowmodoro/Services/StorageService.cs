@@ -28,6 +28,7 @@ public class StorageService
     internal long DataRevision { get; private set; }
     public string DataDirectory => _dataDir;
     public string? LastRecoveryWarning { get; private set; }
+    public bool IsFreshInstall { get; private set; }
 
     public StorageService(string? customDir = null)
     {
@@ -51,6 +52,7 @@ public class StorageService
             LastRecoveryWarning = null;
 
             Settings = LoadJsonWithRecovery<AppSettings>(_settingsPath, "settings", out bool saveDefaultSettings, out _);
+            IsFreshInstall = saveDefaultSettings;
             bool migratedLegacySettings = false;
             if (saveDefaultSettings)
             {

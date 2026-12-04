@@ -475,7 +475,7 @@ public partial class HudWindow : Window
 
                     _dockAnchor = HudDockingCalculator.InferAnchorFromWindowBounds(
 
-                        this.Left, this.Top, ExpandedWindowWidth, height, HudMargins, workArea, _dockAnchor?.AnchorX);
+                        this.Left, this.Top, CurrentExpandedWindowWidth, height, HudMargins, workArea, _dockAnchor?.AnchorX);
 
                 }
 
@@ -601,6 +601,19 @@ public partial class HudWindow : Window
 
     }
 
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+    {
+        base.OnDpiChanged(oldDpi, newDpi);
+        if (_isInHostagePosition && _engine.IsHostageModeActive)
+        {
+            CenterWindowForHostageMode(_lastHostageScale);
+        }
+        else if (!_isWindowDragging && !IsOffscreenForHeadlessRender() && this.IsLoaded)
+        {
+            ApplyAnchorPosition(clampToWorkArea: true);
+        }
+    }
+
 
 
     private void CenterWindowForHostageMode(double scale)
@@ -629,15 +642,22 @@ public partial class HudWindow : Window
     {
         if (_isInHostagePosition) return;
         double scale = UserHudScale;
+        bool changed = false;
         if (Math.Abs(HostageLayoutScale.ScaleX - scale) > 0.005)
         {
             HostageLayoutScale.ScaleX = scale;
             HostageLayoutScale.ScaleY = scale;
+            changed = true;
         }
         double targetWidth = CurrentExpandedWindowWidth;
         if (Math.Abs(this.Width - targetWidth) > 0.5)
         {
             this.Width = targetWidth;
+            changed = true;
+        }
+        if (changed && this.IsLoaded && !IsOffscreenForHeadlessRender())
+        {
+            ApplyAnchorPosition(clampToWorkArea: true);
         }
     }
 
@@ -732,7 +752,7 @@ public partial class HudWindow : Window
         var currentWork = GetCurrentMonitorWorkAreaStruct();
         double height = this.ActualHeight > 50.0 ? this.ActualHeight : EstimatedExpandedWindowHeight;
         return HudDockingCalculator.InferAnchorFromWindowBounds(
-            this.Left, this.Top, ExpandedWindowWidth, height, HudMargins, currentWork);
+            this.Left, this.Top, CurrentExpandedWindowWidth, height, HudMargins, currentWork);
     }
 
     private void UpdateAnchorAlignmentAndOrigin()
@@ -822,6 +842,101 @@ public partial class HudWindow : Window
             return false;
 
         return RegisterHotKey(_windowHandle, id, parsed.Modifiers, parsed.VirtualKey);
+    }
+
+    public bool TryRebindHotkey(string actionTag, string normalizedShortcut, out string? errorMessage)
+    {
+        errorMessage = null;
+        if (!HotkeyParser.TryParse(normalizedShortcut, out var parsed))
+        {
+            errorMessage = "Invalid shortcut combination";
+            return false;
+        }
+
+        string currentMain = string.IsNullOrWhiteSpace(_storage.Settings.HotkeyMain) ? "Alt+X" : _storage.Settings.HotkeyMain;
+        string currentPause = string.IsNullOrWhiteSpace(_storage.Settings.HotkeyPause) ? "Ctrl+Alt+P" : _storage.Settings.HotkeyPause;
+        string currentTasks = string.IsNullOrWhiteSpace(_storage.Settings.HotkeyToggleTasks) ? "Ctrl+Alt+T" : _storage.Settings.HotkeyToggleTasks;
+        string currentComplete = string.IsNullOrWhiteSpace(_storage.Settings.HotkeyCompleteTopTask) ? "Ctrl+Alt+D" : _storage.Settings.HotkeyCompleteTopTask;
+
+        var otherShortcuts = new (string Tag, string Value)[]
+        {
+            ("Main", currentMain),
+            ("Pause", currentPause),
+            ("Tasks", currentTasks),
+            ("CompleteTop", currentComplete)
+        };
+
+        foreach (var (otherTag, otherValue) in otherShortcuts)
+        {
+            if (otherTag != actionTag && string.Equals(otherValue, parsed.Normalized, StringComparison.OrdinalIgnoreCase))
+            {
+                errorMessage = $"{parsed.Normalized} is already assigned to another Flowmodoro action";
+                return false;
+            }
+        }
+
+        (int hotkeyId, string previousShortcut, string fallback) = actionTag switch
+        {
+            "Main" => (HOTKEY_ID_MAIN, currentMain, "Alt+X"),
+            "Pause" => (HOTKEY_ID_PAUSE, currentPause, "Ctrl+Alt+P"),
+            "Tasks" => (HOTKEY_ID_TODOS, currentTasks, "Ctrl+Alt+T"),
+            "CompleteTop" => (HOTKEY_ID_COMPLETE_TOP, currentComplete, "Ctrl+Alt+D"),
+            _ => (0, "", "")
+        };
+
+        if (hotkeyId == 0)
+        {
+            errorMessage = "Unknown shortcut action";
+            return false;
+        }
+
+        if (_windowHandle != IntPtr.Zero)
+        {
+            try
+            {
+                UnregisterHotKey(_windowHandle, hotkeyId);
+                bool registered = RegisterHotKey(_windowHandle, hotkeyId, parsed.Modifiers, parsed.VirtualKey);
+                if (!registered)
+                {
+                    // Restore previous working binding so user never loses a working shortcut
+                    bool restored = TryRegisterSingleHotkey(hotkeyId, previousShortcut, fallback);
+                    SetHotkeyRegisteredFlag(actionTag, restored);
+                    errorMessage = $"{parsed.Normalized} is reserved or in use — kept {previousShortcut}";
+                    return false;
+                }
+            }
+            catch
+            {
+                bool restored = TryRegisterSingleHotkey(hotkeyId, previousShortcut, fallback);
+                SetHotkeyRegisteredFlag(actionTag, restored);
+                errorMessage = $"Could not register {parsed.Normalized} — kept {previousShortcut}";
+                return false;
+            }
+        }
+
+        switch (actionTag)
+        {
+            case "Main": _storage.Settings.HotkeyMain = parsed.Normalized; break;
+            case "Pause": _storage.Settings.HotkeyPause = parsed.Normalized; break;
+            case "Tasks": _storage.Settings.HotkeyToggleTasks = parsed.Normalized; break;
+            case "CompleteTop": _storage.Settings.HotkeyCompleteTopTask = parsed.Normalized; break;
+        }
+
+        SetHotkeyRegisteredFlag(actionTag, true);
+        _storage.SaveSettings();
+        SyncHotkeyLabels();
+        return true;
+    }
+
+    private void SetHotkeyRegisteredFlag(string actionTag, bool registered)
+    {
+        switch (actionTag)
+        {
+            case "Main": IsMainHotkeyRegistered = registered; break;
+            case "Pause": IsPauseHotkeyRegistered = registered; break;
+            case "Tasks": IsTodosHotkeyRegistered = registered; break;
+            case "CompleteTop": IsCompleteTopHotkeyRegistered = registered; break;
+        }
     }
 
     private void SyncHotkeyLabels()
@@ -1240,9 +1355,9 @@ public partial class HudWindow : Window
                     settings.WindowCenterX.Value >= SystemParameters.VirtualScreenLeft &&
                     settings.WindowCenterX.Value <= SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth)
                     ? settings.WindowCenterX.Value
-                    : left + ExpandedHalfWidth;
+                    : left + CurrentExpandedHalfWidth;
 
-                this.Left = anchorX - ExpandedHalfWidth;
+                this.Left = anchorX - CurrentExpandedHalfWidth;
                 this.Top = top;
 
                 var workArea = GetCurrentMonitorWorkAreaStruct();
@@ -1258,7 +1373,7 @@ public partial class HudWindow : Window
                 else
                 {
                     _dockAnchor = HudDockingCalculator.InferAnchorFromWindowBounds(
-                        this.Left, this.Top, ExpandedWindowWidth, windowHeight, HudMargins, workArea, anchorX);
+                        this.Left, this.Top, CurrentExpandedWindowWidth, windowHeight, HudMargins, workArea, anchorX);
                     _needsPostLoadLegacyAnchorSync = !this.IsLoaded;
                 }
 
@@ -1294,7 +1409,7 @@ public partial class HudWindow : Window
     {
         var workArea = GetCurrentMonitorWorkAreaStruct();
         double centerX = workArea.Left + (workArea.Width / 2.0);
-        this.Left = centerX - ExpandedHalfWidth;
+        this.Left = centerX - CurrentExpandedHalfWidth;
         this.Top = workArea.Top + 30.0;
         _dockAnchor = new HudDockAnchor(
             HudHorizontalAnchor.Center,
@@ -2717,7 +2832,7 @@ public partial class HudWindow : Window
                     var snap = HudDockingCalculator.SnapAfterDrag(
                         this.Left,
                         this.Top,
-                        ExpandedWindowWidth,
+                        CurrentExpandedWindowWidth,
                         windowHeight,
                         HudMargins,
                         workArea);
@@ -3033,7 +3148,7 @@ public partial class HudWindow : Window
 
         if (_ambientAudio == null) return;
 
-        _ambientAudio.Toggle();
+        _ambientAudio.ToggleMute();
 
         SyncVolumePopupState();
 
@@ -3069,7 +3184,7 @@ public partial class HudWindow : Window
 
             {
 
-                bool isMuted = !_ambientAudio.IsEnabled;
+                bool isMuted = _ambientAudio.IsMuted || (_engine.CurrentState == TimerState.Focus && !_ambientAudio.IsPlaying);
 
                 PathPopupMuteIcon.Data = (Geometry)Application.Current.FindResource(isMuted ? "GeomVolumeMute" : "GeomHeadphones");
 
@@ -3077,7 +3192,7 @@ public partial class HudWindow : Window
 
                 PathPopupMuteIcon.Stroke = isMuted ? BrushSeal : BrushBtnIdleFg;
 
-                BtnPopupMute.ToolTip = isMuted ? "Unmute Ambient Sound" : "Mute Ambient Sound";
+                BtnPopupMute.ToolTip = isMuted ? "Unmute / Play Ambient Sound" : "Mute Ambient Sound";
 
             }
 
@@ -3116,7 +3231,7 @@ public partial class HudWindow : Window
 
         bool hasTrack = _ambientAudio.HasTrackFile;
 
-        bool isEnabled = _ambientAudio.IsEnabled;
+        bool isMuted = _ambientAudio.IsMuted;
 
         int volPct = (int)Math.Round(_ambientAudio.Volume * 100);
 
@@ -3141,11 +3256,11 @@ public partial class HudWindow : Window
 
             PathBtnAmbientSoundIcon.Stroke = BrushBtnIdleFg;
 
-            BtnAmbientSound.ToolTip = "Ambient Study Music: Track file not found in %APPDATA%\\Flowmodoro\\Sounds (focus_ambient.mp3)";
+            BtnAmbientSound.ToolTip = "Ambient Soundscape: No audio track selected — choose one in Settings";
 
         }
 
-        else if (isEnabled)
+        else if (!isMuted)
 
         {
 
@@ -3153,9 +3268,11 @@ public partial class HudWindow : Window
 
             PathBtnAmbientSoundIcon.Stroke = BrushFlowPillText;
 
-            string stateLabel = _ambientAudio.IsPlaying ? "Playing" : "Armed (Plays in Flow)";
+            string stateLabel = _ambientAudio.IsPlaying
+                ? "Playing"
+                : (_storage.Settings.AmbientAutoStartWithFlow ? "Armed (Plays in Flow)" : "Ready (Manual Play)");
 
-            BtnAmbientSound.ToolTip = $"Ambient Study Music: ON · {stateLabel} ({volPct}% Volume{duckSuffix})\nLeft-Click: Volume Slider · Right-Click: 50% Duck · Scroll: Adjust";
+            BtnAmbientSound.ToolTip = $"Ambient Soundscape: ON · {stateLabel} ({volPct}% Volume{duckSuffix})\nLeft-Click: Volume & Mute · Right-Click: 50% Duck · Scroll: Adjust";
 
         }
 
@@ -3165,9 +3282,9 @@ public partial class HudWindow : Window
 
             BtnAmbientSound.Background = BrushBtnIdleBg;
 
-            PathBtnAmbientSoundIcon.Stroke = BrushBtnIdleFg;
+            PathBtnAmbientSoundIcon.Stroke = BrushSeal;
 
-            BtnAmbientSound.ToolTip = $"Ambient Study Music: OFF ({volPct}% Volume)\nLeft-Click: Volume Slider · Right-Click: 50% Duck · Scroll: Adjust";
+            BtnAmbientSound.ToolTip = $"Ambient Soundscape: Muted ({volPct}% Volume)\nLeft-Click: Open drawer to Unmute · Scroll: Adjust";
 
         }
 

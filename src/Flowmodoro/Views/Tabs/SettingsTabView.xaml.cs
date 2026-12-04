@@ -164,13 +164,25 @@ public partial class SettingsTabView : UserControl
         if (_hudWindow != null)
         {
             if (TxtHotkeyMainConflict != null)
+            {
+                TxtHotkeyMainConflict.Text = "In use by another app — click button to rebind or use mouse";
                 TxtHotkeyMainConflict.Visibility = _hudWindow.IsMainHotkeyRegistered ? Visibility.Collapsed : Visibility.Visible;
+            }
             if (TxtHotkeyPauseConflict != null)
+            {
+                TxtHotkeyPauseConflict.Text = "In use by another app — click button to rebind";
                 TxtHotkeyPauseConflict.Visibility = _hudWindow.IsPauseHotkeyRegistered ? Visibility.Collapsed : Visibility.Visible;
+            }
             if (TxtHotkeyTasksConflict != null)
+            {
+                TxtHotkeyTasksConflict.Text = "In use by another app — click button to rebind";
                 TxtHotkeyTasksConflict.Visibility = _hudWindow.IsTodosHotkeyRegistered ? Visibility.Collapsed : Visibility.Visible;
+            }
             if (TxtHotkeyCompleteConflict != null)
+            {
+                TxtHotkeyCompleteConflict.Text = "In use by another app — click button to rebind";
                 TxtHotkeyCompleteConflict.Visibility = _hudWindow.IsCompleteTopHotkeyRegistered ? Visibility.Collapsed : Visibility.Visible;
+            }
         }
     }
 
@@ -224,17 +236,41 @@ public partial class SettingsTabView : UserControl
         }
 
         string tag = _recordingHotkeyButton.Tag as string ?? "";
-        switch (tag)
+        _recordingHotkeyButton = null;
+
+        if (_hudWindow != null)
         {
-            case "Main": _storage.Settings.HotkeyMain = parsed.Normalized; break;
-            case "Pause": _storage.Settings.HotkeyPause = parsed.Normalized; break;
-            case "Tasks": _storage.Settings.HotkeyToggleTasks = parsed.Normalized; break;
-            case "CompleteTop": _storage.Settings.HotkeyCompleteTopTask = parsed.Normalized; break;
+            if (!_hudWindow.TryRebindHotkey(tag, parsed.Normalized, out string? errorMessage))
+            {
+                SyncHotkeyUiState();
+                TextBlock? conflictLabel = tag switch
+                {
+                    "Main" => TxtHotkeyMainConflict,
+                    "Pause" => TxtHotkeyPauseConflict,
+                    "Tasks" => TxtHotkeyTasksConflict,
+                    "CompleteTop" => TxtHotkeyCompleteConflict,
+                    _ => null
+                };
+                if (conflictLabel != null && !string.IsNullOrWhiteSpace(errorMessage))
+                {
+                    conflictLabel.Text = errorMessage;
+                    conflictLabel.Visibility = Visibility.Visible;
+                }
+                return;
+            }
+        }
+        else
+        {
+            switch (tag)
+            {
+                case "Main": _storage.Settings.HotkeyMain = parsed.Normalized; break;
+                case "Pause": _storage.Settings.HotkeyPause = parsed.Normalized; break;
+                case "Tasks": _storage.Settings.HotkeyToggleTasks = parsed.Normalized; break;
+                case "CompleteTop": _storage.Settings.HotkeyCompleteTopTask = parsed.Normalized; break;
+            }
+            _storage.SaveSettings();
         }
 
-        _recordingHotkeyButton = null;
-        _storage.SaveSettings();
-        _hudWindow?.RefreshSettings();
         SyncHotkeyUiState();
     }
 

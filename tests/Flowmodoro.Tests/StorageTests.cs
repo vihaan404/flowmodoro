@@ -322,5 +322,15 @@ public class StorageTests : IDisposable
         Assert.False(reloaded.Data.DailyStats[todayKey].FirstBloodUnlocked);
         Assert.Equal(0, reloaded.Data.VaultBalanceMs);
     }
+
+    [Fact]
+    public void StorageService_IsFreshInstall_TrueOnlyWhenSettingsFileWasCreated()
+    {
+        var first = new StorageService(_testDir);
+        Assert.True(first.IsFreshInstall);
+
+        var second = new StorageService(_testDir);
+        Assert.False(second.IsFreshInstall);
+    }
 }
 
